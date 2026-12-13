@@ -368,7 +368,7 @@ kbd {
 
 /* docs screenshots: no frozen mid-animation frames */
 .shot .flyer, .shot .pop { display: none; }
-.shot:not(.shot-fx) .route-stamp, .shot:not(.shot-fx) .big-pop { display: none; }
+.shot:not(.shot-fx) .route-stamp, .shot .big-pop { display: none; }
 .shot *, .shot *::before, .shot *::after { animation: none !important; transition: none !important; }
 .shot .banner { opacity: 1; }
 
