@@ -32,5 +32,8 @@ test("a full scripted shift ends on the results screen; the screenshot hook save
   assert.equal(window.localStorage.length, 0);
   assert.equal(doc.querySelectorAll(".sheet-list li").length, 8);
   assert.match(text, /pts to /);
+  const share = (doc.querySelector("#share") as unknown as HTMLElement).dataset.text!;
+  assert.match(share, /^Post Haste shift: \d+ pts, \d+ letters [▁▂▃▄▅▆▇█]{8} [A-Z]/);
+  assert.doesNotMatch(share, /—/);
   assert.equal((doc.querySelector("#share") as unknown as HTMLElement).hidden, false);
 });

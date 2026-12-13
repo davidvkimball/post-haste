@@ -527,6 +527,14 @@ function checkEnd(): void {
   setTimeout(results, 500);
 }
 
+// A one-line brag with a sparkline of letters per hour, 9 AM to 4 PM.
+export function shareLine(g: Game, label: string): string {
+  const bars = "▁▂▃▄▅▆▇█";
+  const most = Math.max(1, ...g.sheet.map((h) => h.sorted));
+  const spark = g.sheet.map((h, i) => (g.overReason === "complaints" && i > g.hour ? "·" : bars[Math.round((h.sorted / most) * 7)])).join("");
+  return `Post Haste ${label}: ${g.score} pts, ${g.sorted} letters ${spark} ${rank(g.score)}${g.overReason === "complaints" ? ", sent home early" : ""}.`;
+}
+
 function updateLead(): void {
   const [a, b] = desks.map((d) => d.g) as [Game, Game];
   const diff = a.score - b.score;
@@ -588,7 +596,7 @@ function results(): void {
       <p class="next">${up ? `${up.need} pts to ${up.name}` : "Top of the office."}</p></div>${sheetCard}`;
     const share = $("#share");
     share.hidden = false;
-    share.dataset.text = `Post Haste ${mode === "daily" ? "daily route " + new Date().toLocaleDateString("en-US") : "shift"}: ${g.score} pts, ${g.sorted} letters, ${g.complaints} complaints. ${rank(g.score)}.`;
+    share.dataset.text = shareLine(g, mode === "daily" ? `daily route ${new Date().toLocaleDateString("en-US")}` : "shift");
     share.textContent = "Copy score";
   }
   show("results");
