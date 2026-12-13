@@ -176,6 +176,15 @@ export const music = {
     musicGain = null;
   },
   pause(p: boolean): void {
-    if (musicGain && ctx) musicGain.gain.setTargetAtTime(p || muted ? 0 : 0.5, ctx.currentTime, 0.05);
+    if (!musicGain || !ctx) return;
+    musicGain.gain.setTargetAtTime(p || muted ? 0 : 0.5, ctx.currentTime, 0.05);
+    // stop scheduling notes while paused; pick up from now on resume
+    if (p && musicTimer) {
+      clearInterval(musicTimer);
+      musicTimer = 0;
+    } else if (!p && !musicTimer) {
+      nextNote = ctx.currentTime + 0.05;
+      musicTimer = window.setInterval(schedule, 40);
+    }
   },
 };

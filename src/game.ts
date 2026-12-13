@@ -158,6 +158,7 @@ export const START_BINS: Record<Bin, District> = { left: "harbor", up: "market",
 
 // How many times the bags have moved by time t (ms since 9 AM).
 export function routeSlot(t: number): number {
+  t = Math.min(t, SHIFT_MS - 1); // no moves at or after 5 PM
   const h = Math.min(HOURS - 1, Math.floor(t / HOUR_MS));
   let slot = 0;
   for (let hh = UNLOCK.routeChange; hh <= h; hh++) {

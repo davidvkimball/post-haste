@@ -209,7 +209,8 @@ class Desk {
     $(".clock", this.el).textContent = clockLabel(g);
     // count the score up instead of snapping to it
     const gap = g.score - this.shownScore;
-    this.shownScore = gap <= 0 ? g.score : this.shownScore + Math.max(1, Math.ceil(gap * 0.3));
+    const live = running && !paused && !g.over && !document.documentElement.classList.contains("shot");
+    this.shownScore = gap <= 0 || !live ? g.score : this.shownScore + Math.max(1, Math.ceil(gap * 0.3));
     $(".score b", this.el).textContent = String(this.shownScore);
     $(".streak", this.el).textContent = g.streak >= 3 ? `${g.streak} in a row` : "";
     $(".slot", this.el).classList.toggle("frozen", g.freeze > 0);
@@ -288,6 +289,7 @@ class Desk {
         if (!hourSaid) this.say(e.rush ? "The bags moved!" : `${hourName(e.hour!)}: route change! The bags moved.`);
       }
     }
+    this.el.classList.toggle("out", this.g.over && this.g.overReason === "complaints");
     this.render();
   }
 
@@ -506,7 +508,6 @@ function loop(now: number): void {
   if (!paused) {
     for (const d of desks) {
       if (!d.g.over) d.react(step(d.g, dt));
-      d.el.classList.toggle("out", d.g.over && d.g.overReason === "complaints" && desks.some((o) => !o.g.over));
     }
     if (mode === "versus") updateLead();
     const t = Math.max(...desks.map((d) => d.g.t));
@@ -609,6 +610,7 @@ function togglePause(): void {
   if (!running) return;
   paused = !paused;
   $("#paused").hidden = !paused;
+  if (!paused) unlockAudio(); // mobile browsers suspend audio in a background tab
   music.pause(paused);
   if (!paused) last = performance.now();
   else $("#resume").focus();

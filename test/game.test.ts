@@ -76,6 +76,8 @@ test("bags stay put until 11 AM, then move every hour, then faster in the rush; 
   }
   // 11 AM, noon, 1 PM hourly (3); 2 PM hourly + 1; 3 PM hourly + 2; 4 PM hourly + 3
   assert.equal(routeSlot(SHIFT_MS - 1), 3 + 2 + 3 + 4);
+  assert.equal(routeSlot(SHIFT_MS), routeSlot(SHIFT_MS - 1), "no moves at 5 PM");
+  assert.equal(routeSlot(SHIFT_MS * 3), routeSlot(SHIFT_MS - 1));
   assert.equal(routeSlot(UNLOCK.routeChange * HOUR_MS - 1), 0);
   assert.equal(routeSlot(UNLOCK.routeChange * HOUR_MS), 1);
   assert.equal(routeSlot(7 * HOUR_MS + 2999), routeSlot(7 * HOUR_MS));
