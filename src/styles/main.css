@@ -64,6 +64,12 @@ kbd {
   .mast .kicker { grid-column: 1 / -1; }
   .lede { margin-bottom: 0.6em; }
 }
+/* Tall desktop windows: center the title screen in the window height instead of
+   leaving the lower third empty. The footer stays directly under the day strip. */
+@media (min-width: 900px) and (min-height: 900px) {
+  .title { justify-content: center; }
+  .title .foot { margin-top: 0; }
+}
 .title-demo { display: grid; place-items: center; gap: 10px; padding: 20px 0; }
 .demo-letter { width: min(420px, 88vw); }
 .demo-letter .env { transform: rotate(-3deg); }
