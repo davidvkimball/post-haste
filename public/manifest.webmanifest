@@ -1,1 +1,1 @@
-{ "name": "Post Haste", "short_name": "Post Haste", "start_url": "./", "display": "standalone", "background_color": "#f3ead6", "theme_color": "#f3ead6", "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }
+{ "name": "Post Haste", "short_name": "Post Haste", "start_url": "./", "display": "standalone", "background_color": "#ffcc00", "theme_color": "#ffcc00", "icons": [{ "src": "favicon.svg", "sizes": "any", "type": "image/svg+xml" }] }

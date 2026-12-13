@@ -2,44 +2,38 @@
 <html lang="en"><head><meta charset="utf-8">
 <link rel="stylesheet" href="../../src/styles/main.css">
 <style>
-@font-face { font-family: "Fredoka"; font-weight: 300 700; src: url("../../public/fonts/fredoka.woff2") format("woff2"); }
-body { width: 1500px; height: 1000px; overflow: hidden; }
-.wrap { position: relative; width: 1500px; height: 1000px; padding: 70px 80px; }
-.mast h1 { font-size: 200px; }
-.kicker { font-size: 18px; }
-.tagline { font-family: var(--display); font-weight: 600; font-size: 44px; color: var(--ink); margin: 18px 0 0; max-width: 16ch; line-height: 1.1; }
-.env { position: absolute; width: 520px; }
-.e1 { right: 120px; top: 120px; transform: rotate(6deg); }
-.e2 { right: 330px; top: 380px; transform: rotate(-5deg); }
-.e3 { right: 70px; top: 560px; transform: rotate(3deg); }
-.district { font-size: 46px; }
-.to { font-size: 21px; } .street { font-size: 17px; }
-.fwd { font-size: 30px; }
-.addr .district.struck { font-size: 30px; }
-.exp-tag { font-size: 16px; } .stamp-val, .postmark { font-size: 13px; } .stamp.none { font-size: 14px; }
-.chips { position: absolute; left: 80px; bottom: 80px; display: flex; gap: 14px; }
-.chip { font-family: var(--display); font-weight: 700; font-size: 26px; padding: 10px 20px; border: 3px solid currentColor; border-radius: 14px; box-shadow: 4px 4px 0 currentColor; display: flex; gap: 10px; align-items: center; }
-.chip svg { width: 26px; height: 26px; }
-.modes { position: absolute; left: 80px; bottom: 170px; font-family: var(--display); font-weight: 600; font-size: 26px; color: var(--pink); }
+@font-face { font-family: "Stencil"; font-weight: 800; src: url("../../public/fonts/stencil-800.woff2") format("woff2"); }
+@font-face { font-family: "Stencil"; font-weight: 900; src: url("../../public/fonts/stencil-900.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 500; src: url("../../public/fonts/barlow-500-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-weight: 700; src: url("../../public/fonts/barlow-700-normal.woff2") format("woff2"); }
+@font-face { font-family: "Barlow"; font-style: italic; font-weight: 600; src: url("../../public/fonts/barlow-600-italic.woff2") format("woff2"); }
+html, body { width: 1500px; height: 1000px; overflow: hidden; }
+.wrap { position: relative; width: 1500px; height: 1000px; padding: 80px; display: grid; grid-template-columns: 600px 1fr; gap: 70px; align-items: center; }
+.mast h1 { font-size: 262px; }
+.lede { font-size: 56px; margin-top: 24px; }
+.frame { grid-template-columns: 1fr 1fr; gap: 16px; padding: 22px; }
+.hole-letter { min-height: 430px; }
+.hole-letter .env { position: absolute; width: 410px; }
+.e1 { left: 200px; top: 34px; transform: rotate(4deg); }
+.e2 { left: 30px; top: 170px; transform: rotate(-4deg); }
+.bag { height: 190px; font-size: 54px; }
+.bag .bag-shape svg { width: 46px; height: 46px; }
+.district { font-size: 13cqi; }
 </style></head>
-<body><div class="grain"></div><div class="wrap">
-<header class="mast" style="display:block">
-  <p class="kicker">Harbor Town Sorting Office <span>An arcade game</span></p>
-  <h1><span class="ink-a">Post</span><br><span class="ink-b">Haste</span></h1>
-  <p class="tagline">Beat the 5 PM truck.</p>
+<body><div class="wrap">
+<header class="mast">
+  <h1>Post<br>Haste</h1>
+  <p class="lede">Beat the 5 PM truck.</p>
 </header>
-<div class="env e1"><span class="stamp"><span class="stamp-art"></span><span class="stamp-val">2c</span></span><span class="postmark">PH</span>
-  <span class="addr"><span class="to">Opal Wren</span><span class="street">14 Ridge Rd</span><span class="district d-hill struck"><i class="shape"><svg viewBox="0 0 20 20"><path d="M10 2 L18.5 17.5 H1.5 Z"/></svg></i>Hill</span>
-  <span class="fwd d-harbor">moved to Harbor <i class="shape"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg></i></span></span></div>
-<div class="env e2"><span class="stamp none">No stamp</span><span class="postmark">PH</span>
-  <span class="addr"><span class="to">Gus Pike</span><span class="street">3 Baker Ln</span><span class="district d-market"><i class="shape"><svg viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15"/></svg></i>Market</span></span></div>
-<div class="env e3 express"><span class="exp-tag">Express</span><span class="stamp"><span class="stamp-art"></span><span class="stamp-val">2c</span></span><span class="postmark">PH</span>
-  <span class="addr"><span class="to">June Lark</span><span class="street">61 Tide Ln</span><span class="district d-harbor"><i class="shape"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg></i>Harbor</span></span></div>
-<p class="modes">Solo shift · Daily route · Two-player versus</p>
-<div class="chips">
-  <span class="chip d-harbor"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg>← Harbor</span>
-  <span class="chip d-market"><svg viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15"/></svg>↑ Market</span>
-  <span class="chip d-hill" style="color:#7d5800"><svg viewBox="0 0 20 20"><path d="M10 2 L18.5 17.5 H1.5 Z"/></svg>→ Hill</span>
-  <span class="chip" style="color:var(--red)">↓ Return</span>
+<div class="frame">
+  <div class="hole hole-letter">
+    <div class="env e1"><span class="stamp"><span class="stamp-art"></span><span class="stamp-val">2c</span></span><span class="postmark"><span>9 AM</span></span>
+      <span class="addr"><span class="to">Opal Wren</span><span class="street">14 Ridge Rd</span><span class="district struck"><i class="shape"><svg viewBox="0 0 20 20"><path d="M10 2 L18.5 17.5 H1.5 Z"/></svg></i>Hill</span>
+      <span class="fwd"><small>Moved to</small><i class="shape"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg></i>Harbor</span></span></div>
+    <div class="env e2 express"><span class="exp-tag">Express</span><span class="stamp"><span class="stamp-art"></span><span class="stamp-val">2c</span></span><span class="postmark"><span>1 PM</span></span>
+      <span class="addr"><span class="to">June Lark</span><span class="street">61 Tide Ln</span><span class="district"><i class="shape"><svg viewBox="0 0 20 20"><rect x="2.5" y="2.5" width="15" height="15"/></svg></i>Market</span></span></div>
+  </div>
+  <div class="bag" style="--fill:.55"><span class="bag-fill"></span><span class="bag-shape"><svg viewBox="0 0 20 20"><circle cx="10" cy="10" r="8"/></svg></span><span class="bag-name">Harbor</span></div>
+  <div class="bag" style="--fill:.3"><span class="bag-fill"></span><span class="bag-shape"><svg viewBox="0 0 20 20"><path d="M10 2 L18.5 17.5 H1.5 Z"/></svg></span><span class="bag-name">Hill</span></div>
 </div>
 </div></body></html>

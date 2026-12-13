@@ -32,5 +32,5 @@ test("at 10 AM the new rule is stamped on the desk", async () => {
     const s = doc.querySelector(".route-stamp.show");
     if (s && /stamp/i.test(s.textContent ?? "")) seen = s.textContent!;
   }
-  assert.equal(seen, "No stamp? ↓");
+  assert.equal(seen, "No stamp? Return");
 });

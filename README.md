@@ -1,6 +1,6 @@
 # Post Haste
 
-A mail-sorting arcade game for the browser. Read the district on each letter and send it to the right bag before the 5 PM truck pulls out. The day gets harder by the hour: unstamped mail goes back to the sender, the bags start swapping places, forwarded mail follows the handwriting, express letters pay double but won't wait, and by 4 PM the bags move every 3 seconds.
+A mail-sorting arcade game for the browser. Read the district on each letter and send it to the right bag before the 5 PM truck pulls out. The day gets harder by the hour: unstamped mail goes back to the sender, the bags start swapping places, forwarded mail follows the yellow sticker, express letters pay double but won't wait, and by 4 PM the bags move every 3 seconds.
 
 ![Post Haste cover](docs/cover.png)
 
@@ -26,8 +26,8 @@ On a phone, tap a bag or swipe the letter toward it.
 | 9 AM | Plain letters: match the district (Harbor ●, Market ■, Hill ▲) |
 | 10 AM | No stamp: press down to return it |
 | 11 AM | Route change: the bags swap places every hour (a short pause lets you see where they went) |
-| Noon | Forwarded: the district is crossed out, sort to the handwritten one |
-| 1 PM | Express: striped border, double points, less time |
+| Noon | Forwarded: the district is crossed out, sort to the one on the yellow sticker |
+| 1 PM | Express: black-and-yellow striped border, double points, less time |
 | 2 PM to 5 PM | Rush hour: the bags also move inside the hour, every 6 s, then 4 s, then 3 s |
 
 Fast sorts earn a speed bonus, and streaks raise the multiplier up to x4. A wrong bag or a letter left too long is a complaint; five sends you home early, but every 8 letters in a row brings a thank-you note that clears one. The results screen shows a day sheet of letters per hour and the points to your next rank.
@@ -62,7 +62,7 @@ pnpm build      # static site in dist/
 ## Credits
 
 Design and direction: David V. Kimball. Code written with Claude Code (AI coding assistant), directed by David.
-Font: Fredoka, SIL Open Font License 1.1 (`public/fonts/Fredoka-OFL.txt`).
+Fonts: Big Shoulders Stencil Display and Barlow, SIL Open Font License 1.1 (`public/fonts/*-OFL.txt`). Icons: Lucide (ISC), inlined in `src/icons.ts`.
 
 ## License
 

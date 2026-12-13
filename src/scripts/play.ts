@@ -1,3 +1,4 @@
+import { icon, type IconName } from "../icons.ts";
 import {
   BINS,
   DISTRICT_NAME,
@@ -56,15 +57,19 @@ const SHAPE: Record<District, string> = {
   hill: '<svg viewBox="0 0 20 20" aria-hidden="true"><path d="M10 2 L18.5 17.5 H1.5 Z"/></svg>',
 };
 
-const ARROW: Record<Dir, string> = { left: "←", up: "↑", right: "→", down: "↓" };
+const ARROW: Record<Dir, string> = { left: icon("left"), up: icon("up"), right: icon("right"), down: icon("down") };
+const ARROW_NAME: Record<Dir, string> = { left: "left arrow", up: "up arrow", right: "right arrow", down: "down arrow" };
+
+// Static markup carries data-icon placeholders; fill them from the one icon pack.
+document.querySelectorAll<HTMLElement>("[data-icon]").forEach((el) => (el.innerHTML = icon(el.dataset.icon as IconName)));
 
 function letterHTML(l: Letter, cls = ""): string {
   const dname = DISTRICT_NAME[l.district];
   const stamp = l.stamp
     ? `<span class="stamp" aria-hidden="true"><span class="stamp-art"></span><span class="stamp-val">2c</span></span>`
-    : `<span class="stamp none">No stamp</span>`;
+    : `<span class="stamp none">No<br />stamp</span>`;
   const fwd = l.forwardTo
-    ? `<span class="fwd d-${l.forwardTo}">moved to ${DISTRICT_NAME[l.forwardTo]} <i class="shape">${SHAPE[l.forwardTo]}</i></span>`
+    ? `<span class="fwd d-${l.forwardTo}"><small>Moved to</small><i class="shape">${SHAPE[l.forwardTo]}</i>${DISTRICT_NAME[l.forwardTo]}</span>`
     : "";
   const label = [
     `Letter to ${l.name}, ${l.number} ${l.street}, ${dname}`,
@@ -75,7 +80,7 @@ function letterHTML(l: Letter, cls = ""): string {
   return `<div class="env ${cls} ${l.express ? "express" : ""}" role="img" aria-label="${label}">
     ${l.express ? '<span class="exp-tag">Express</span>' : ""}
     ${stamp}
-    <span class="postmark" aria-hidden="true">PH</span>
+    <span class="postmark" aria-hidden="true"><span>9 AM</span></span>
     <span class="addr">
       <span class="to">${l.name}</span>
       <span class="street">${l.number} ${l.street}</span>
@@ -111,7 +116,6 @@ class Desk {
   private bigTimer = 0;
   private shakeTimer = 0;
   private lastMult = 1;
-  private shownScore = 0;
   private lowWarned = -1;
   private delivered: Record<District, number> = { harbor: 0, market: 0, hill: 0 };
   private keyHint: Record<Dir, string>;
@@ -122,6 +126,7 @@ class Desk {
     this.g = g;
     this.onSort = onSort;
     this.keyHint = hints;
+    const kbd = (d: Dir) => (hints[d].length === 1 ? hints[d] : ARROW[d]);
     this.el = document.createElement("section");
     this.el.className = "desk";
     if (label) this.el.setAttribute("aria-label", label);
@@ -129,13 +134,13 @@ class Desk {
       ${label ? `<h2 class="desk-name">${label}</h2>` : ""}
       <div class="meter">
         <span class="clock"></span>
-        <span class="score"><b>0</b> pts</span>
+        <span class="score"><b>0</b></span>
         <span class="mult">x1</span>
         <span class="streak"></span>
         <span class="complaints" role="img" aria-label="Complaints: 0 of 5"></span>
       </div>
       <div class="sorter">
-        ${BINS.map((b) => `<button class="bag bag-${b}" data-dir="${b}" type="button"><span class="bag-fill" aria-hidden="true"></span><span class="bag-shape"></span><span class="bag-name"></span><kbd>${hints[b]}</kbd><span class="bag-count" aria-hidden="true"></span></button>`).join("")}
+        ${BINS.map((b) => `<button class="bag bag-${b}" data-dir="${b}" type="button"><span class="bag-fill" aria-hidden="true"></span><span class="bag-shape"></span><span class="bag-name"></span><kbd>${kbd(b)}</kbd><span class="bag-count" aria-hidden="true"></span></button>`).join("")}
         <div class="slot" aria-live="polite">
           <div class="current-wrap">
             <div class="current"></div>
@@ -145,7 +150,7 @@ class Desk {
           <div class="route-stamp" aria-hidden="true"></div>
           <div class="big-pop" aria-hidden="true"></div>
         </div>
-        <button class="bag bag-down tray" data-dir="down" type="button"><span class="bag-name">Return to sender</span><kbd>${hints.down}</kbd></button>
+        <button class="bag bag-down tray" data-dir="down" type="button">${icon("undo")}<span class="bag-name">Return to sender</span><kbd>${kbd("down")}</kbd></button>
       </div>
       <p class="banner" role="status"></p>`;
     root.appendChild(this.el);
@@ -191,7 +196,7 @@ class Desk {
       btn.className = `bag bag-${b} d-${d}`;
       $(".bag-shape", btn).innerHTML = SHAPE[d];
       $(".bag-name", btn).textContent = DISTRICT_NAME[d];
-      btn.setAttribute("aria-label", `${DISTRICT_NAME[d]} bag, key ${this.keyHint[b]}`);
+      btn.setAttribute("aria-label", `${DISTRICT_NAME[d]} sack, key ${this.keyHint[b]}`);
     }
     this.renderFill();
   }
@@ -202,7 +207,7 @@ class Desk {
       const btn = $(`.bag-${b}`, this.el);
       const n = this.delivered[d];
       btn.style.setProperty("--fill", String(Math.min(1, n / 40)));
-      $(".bag-count", btn).textContent = n ? `${n} in the bag` : "";
+      $(".bag-count", btn).textContent = n ? String(n) : "";
     }
     $(".tray", this.el).setAttribute("aria-label", `Return to sender, key ${this.keyHint.down}`);
   }
@@ -210,11 +215,7 @@ class Desk {
   render(): void {
     const g = this.g;
     $(".clock", this.el).textContent = clockLabel(g);
-    // count the score up instead of snapping to it
-    const gap = g.score - this.shownScore;
-    const live = running && !paused && !g.over && !document.documentElement.classList.contains("shot");
-    this.shownScore = gap <= 0 || !live ? g.score : this.shownScore + Math.max(1, Math.ceil(gap * 0.3));
-    $(".score b", this.el).textContent = String(this.shownScore);
+    $(".score b", this.el).textContent = String(g.score);
     $(".streak", this.el).textContent = g.streak >= 3 ? `${g.streak} in a row` : "";
     $(".slot", this.el).classList.toggle("frozen", g.freeze > 0);
     const m = multiplier(g.streak);
@@ -277,7 +278,7 @@ class Desk {
         sfx.wrong();
         this.lastMult = 1;
       } else if (e.type === "thanks") {
-        this.say("A thank-you note! One complaint cleared.");
+        this.say("Thank-you note: one complaint cleared");
         sfx.bell();
       } else if (e.type === "hour") {
         if (this.primary) sfx.bell();
@@ -291,7 +292,7 @@ class Desk {
       } else if (e.type === "routeChange") {
         this.moveBags(e.rush === true);
         if (this.primary) sfx.whistle(e.rush === true);
-        if (!hourSaid) this.say(e.rush ? "The bags moved!" : `${hourName(e.hour!)}: route change! The bags moved.`);
+        if (!hourSaid) this.say(e.rush ? "Sacks moved" : `${hourName(e.hour!)}: route change`);
       }
     }
     this.el.classList.toggle("out", this.g.over && this.g.overReason === "complaints");
@@ -327,7 +328,7 @@ class Desk {
     }
     const stamp = $(".route-stamp", this.el);
     if (performance.now() < this.ruleUntil) return; // a new rule's stamp is showing; keep it
-    stamp.textContent = rush ? "Bags moved" : "Route change";
+    stamp.textContent = rush ? "Sacks moved" : "Route change";
     stamp.classList.remove("show");
     void stamp.offsetWidth;
     stamp.classList.add("show");
@@ -425,20 +426,20 @@ class Desk {
 }
 
 function ruleStamp(hour: number): string {
-  if (hour === UNLOCK.unstamped) return "No stamp? ↓";
+  if (hour === UNLOCK.unstamped) return "No stamp? Return";
   if (hour === UNLOCK.forwarded) return "Forwarded";
-  if (hour === UNLOCK.express) return "Express ×2";
+  if (hour === UNLOCK.express) return "Express x2";
   if (hour === 5) return "Rush hour";
   return "";
 }
 
 function hourMessage(hour: number): string {
-  if (hour === UNLOCK.unstamped) return "10 AM: no stamp? Send it back (down).";
-  if (hour === UNLOCK.forwarded) return "Noon: forwarded mail. Follow the handwriting.";
-  if (hour === UNLOCK.express) return "1 PM: express mail. Double points, less time.";
-  if (hour === 5) return "2 PM: rush hour! The bags move every 6 seconds.";
-  if (hour === 6) return "3 PM: busier. The bags move every 4 seconds.";
-  if (hour === 7) return "4 PM: last hour! The bags move every 3 seconds.";
+  if (hour === UNLOCK.unstamped) return "10 AM: no stamp, return it";
+  if (hour === UNLOCK.forwarded) return "Noon: follow the yellow sticker";
+  if (hour === UNLOCK.express) return "1 PM: express pays double";
+  if (hour === 5) return "2 PM: sacks move every 6 s";
+  if (hour === 6) return "3 PM: every 4 s";
+  if (hour === 7) return "4 PM: every 3 s";
   return "";
 }
 
@@ -487,9 +488,9 @@ function start(m: Mode, fixedSeed?: number): void {
     m === "versus"
       ? [
           { left: "A", up: "W", right: "D", down: "S" },
-          { left: "←", up: "↑", right: "→", down: "↓" },
+          ARROW_NAME,
         ]
-      : [{ left: "←", up: "↑", right: "→", down: "↓" }];
+      : [ARROW_NAME];
   for (let i = 0; i < players; i++) {
     const g = newGame(seed);
     const desk: Desk = new Desk(field, g, m === "versus" ? `Player ${i + 1}` : null, hintSets[i]!, (dir) => {
@@ -517,7 +518,7 @@ function countdown(): void {
     if (n === 0) {
       cd.hidden = true;
       sfx.bell();
-      for (const d of desks) d.say("9 AM: sort to the bag with the same district.");
+      for (const d of desks) d.say("Match the district");
       running = true;
       paused = false;
       music.start();
@@ -603,7 +604,7 @@ function results(): void {
     box.innerHTML = [a, b]
       .map(
         (g, i) => `<div class="card ${winner === i + 1 ? "win" : ""}"><h3>Player ${i + 1}</h3>
-        <p class="big">${g.score}<small> pts</small></p>
+        <p class="big">${g.score}</p>
         ${winner === i + 1 ? '<span class="win-stamp">Winner</span>' : ""}
         ${g.overReason === "complaints" ? `<p class="prev">Sent home at ${clockLabel(g)}</p>` : ""}
         <dl><dt>Sorted</dt><dd>${g.sorted}</dd><dt>Best streak</dt><dd>${g.bestStreak}</dd><dt>Complaints</dt><dd>${g.complaints}</dd></dl></div>`,
@@ -624,19 +625,19 @@ function results(): void {
     const sheet = g.sheet
       .slice(0, g.overReason === "complaints" ? g.hour + 1 : HOURS)
       .map(
-        (h, i) => `<li><span class="h">${hourName(i)}</span><span class="bar"><i style="width:${(h.sorted / most) * 100}%"></i></span><span class="n">${h.sorted}</span><span class="x">${h.complaints ? `${h.complaints} ✗` : ""}</span></li>`,
+        (h, i) => `<li><span class="h">${hourName(i)}</span><span class="bar"><i style="width:${(h.sorted / most) * 100}%"></i></span><span class="n">${h.sorted}</span><span class="x">${h.complaints ? `${icon("x")}${h.complaints}` : ""}</span></li>`,
       )
       .join("");
     const sheetCard = `<div class="card sheet"><h3>Day sheet</h3><ol class="sheet-list" aria-label="Letters sorted each hour">${sheet}</ol></div>`;
     box.innerHTML = `<div class="card solo"><p class="rank">${rank(g.score)}</p>
-      <p class="big">${g.score}<small> pts</small></p>
+      <p class="big">${g.score}</p>
       ${isBest ? '<p class="best">New personal best</p>' : `<p class="prev">Best: ${prev}</p>`}
       <dl><dt>Sorted</dt><dd>${g.sorted}</dd><dt>Best streak</dt><dd>${g.bestStreak}</dd><dt>Complaints</dt><dd>${g.complaints} of ${MAX_COMPLAINTS}</dd>${g.cleared ? `<dt>Cleared by thank-you notes</dt><dd>${g.cleared}</dd>` : ""}<dt>Clocked out</dt><dd>${g.overReason === "complaints" ? clockLabel(g) : "5:00 PM"}</dd></dl>
       <p class="next">${up ? `${up.need} pts to ${up.name}` : "Top of the office."}</p></div>${sheetCard}`;
     const share = $("#share");
     share.hidden = false;
     share.dataset.text = shareLine(g, mode === "daily" ? `daily route ${new Date().toLocaleDateString("en-US")}` : "shift");
-    share.textContent = "Copy score";
+    $(".share-label", share).textContent = "Copy score";
   }
   show("results");
   refreshBests();
@@ -727,14 +728,17 @@ $("#share").addEventListener("click", async () => {
   const btn = $("#share");
   try {
     await navigator.clipboard.writeText(btn.dataset.text ?? "");
-    btn.textContent = "Copied";
+    $(".share-label", btn).textContent = "Copied";
   } catch {
-    btn.textContent = "Copy failed";
+    $(".share-label", btn).textContent = "Copy failed";
   }
 });
 const muteButtons = [$<HTMLButtonElement>("#mute"), $<HTMLButtonElement>("#mute-pause")];
 const syncMute = () => {
-  for (const b of muteButtons) b.textContent = `Sound: ${isMuted() ? "off" : "on"}${b.id === "mute-pause" ? " (M)" : ""}`;
+  for (const b of muteButtons) {
+    b.innerHTML = icon(isMuted() ? "soundOff" : "soundOn");
+    b.setAttribute("aria-pressed", String(!isMuted()));
+  }
 };
 function toggleMute(): void {
   setMuted(!isMuted());

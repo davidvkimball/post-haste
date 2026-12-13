@@ -7,90 +7,73 @@ import "../styles/main.css";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Post Haste: a mail-sorting arcade game</title>
-    <meta name="description" content="Sort every letter into the right bag before the 5 PM truck. The bags move, mail gets forwarded, express mail won't wait. Solo, daily route or two-player versus." />
-    <meta name="theme-color" content="#f3ead6" />
+    <meta name="description" content="Sort every letter into the right sack before the 5 PM truck. The sacks move, mail gets forwarded, express mail won't wait. Solo, daily route or two-player versus." />
+    <meta name="theme-color" content="#ffcc00" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
+    <link rel="preload" href="fonts/stencil-900.woff2" as="font" type="font/woff2" crossorigin />
+    <link rel="preload" href="fonts/barlow-500-normal.woff2" as="font" type="font/woff2" crossorigin />
     <meta property="og:title" content="Post Haste" />
     <meta property="og:description" content="A mail-sorting arcade game. Beat the 5 PM truck." />
     <meta property="og:image" content="/social.png" />
     <meta name="twitter:card" content="summary_large_image" />
     <style is:inline>
-      @font-face {
-        font-family: "Fredoka";
-        font-style: normal;
-        font-weight: 300 700;
-        font-display: swap;
-        src: url("fonts/fredoka.woff2") format("woff2");
-      }
+      @font-face { font-family: "Stencil"; font-weight: 800; font-display: swap; src: url("fonts/stencil-800.woff2") format("woff2"); }
+      @font-face { font-family: "Stencil"; font-weight: 900; font-display: swap; src: url("fonts/stencil-900.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow"; font-weight: 500; font-display: swap; src: url("fonts/barlow-500-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow"; font-weight: 700; font-display: swap; src: url("fonts/barlow-700-normal.woff2") format("woff2"); }
+      @font-face { font-family: "Barlow"; font-style: italic; font-weight: 600; font-display: swap; src: url("fonts/barlow-600-italic.woff2") format("woff2"); }
     </style>
   </head>
   <body>
-    <div class="grain" aria-hidden="true"></div>
-
     <main id="screen-title" class="screen title">
-      <header class="mast">
-        <p class="kicker">Harbor Town Sorting Office <span>Est. 9 AM</span></p>
-        <h1><span class="ink-a">Post</span> <span class="ink-b">Haste</span></h1>
-        <p class="lede">Sort every letter into the right bag before the 5 PM truck pulls out.</p>
-      </header>
-      <div class="title-grid">
-        <div class="title-demo">
-          <div id="title-letter" class="demo-letter"></div>
-          <p class="demo-note">Read the district. Send it to that bag.</p>
-        </div>
-        <nav class="menu" aria-label="Game modes">
-          <button class="mode primary" data-start="shift" data-autofocus type="button">
-            <span class="mode-name">Start shift</span>
-            <span class="mode-sub">One working day, 9 to 5. About 90 seconds.</span>
-            <span class="mode-best" id="best-shift"></span>
-          </button>
-          <button class="mode" data-start="daily" type="button">
-            <span class="mode-name">Daily route</span>
-            <span class="mode-sub">Same mail for everyone today.</span>
-            <span class="mode-best" id="best-daily"></span>
-          </button>
-          <button class="mode" data-start="versus" type="button">
-            <span class="mode-name">Versus</span>
-            <span class="mode-sub">Two sorters, the same mailbag. Share a keyboard or a phone.</span>
-          </button>
-          <div class="menu-row">
-            <button class="link-btn" id="help-open" type="button">How to play</button>
-            <button class="link-btn" id="mute" type="button">Sound: on</button>
-          </div>
-        </nav>
+      <div class="tools">
+        <button class="icon-btn" id="help-open" type="button" aria-label="How to play" data-icon="help"></button>
+        <button class="icon-btn" id="mute" type="button" aria-label="Sound" aria-pressed="true" data-icon="soundOn"></button>
       </div>
-      <ol class="day" aria-label="How the day goes">
-        <li><b>9 AM</b> Match the district</li>
-        <li><b>10 AM</b> No stamp? Send it back</li>
-        <li><b>11 AM</b> The bags move</li>
-        <li><b>Noon</b> Follow the forwarding</li>
-        <li><b>1 PM</b> Express won't wait</li>
-        <li><b>2 PM</b> Rush hour</li>
-      </ol>
-      <footer class="foot">Arrow keys or WASD. On a phone, tap a bag or swipe the letter.</footer>
+      <header class="mast">
+        <h1>Post<br />Haste</h1>
+        <p class="lede">Beat the 5 PM truck.</p>
+      </header>
+      <nav class="frame" aria-label="Game modes">
+        <div class="hole hole-letter"><div id="title-letter" class="demo-letter"></div></div>
+        <button class="hole mode primary" data-start="shift" data-autofocus type="button">
+          <span class="mode-name">Start shift</span>
+          <span class="mode-best" id="best-shift"></span>
+        </button>
+        <button class="hole mode" data-start="daily" type="button">
+          <span class="mode-name">Daily route</span>
+          <span class="mode-best" id="best-daily"></span>
+        </button>
+        <button class="hole mode" data-start="versus" type="button">
+          <span class="mode-name">Versus</span>
+          <span class="mode-best">2 players</span>
+        </button>
+      </nav>
     </main>
 
     <main id="screen-help" class="screen help" hidden>
-      <h2>How to sort</h2>
-      <ol class="rules">
-        <li><b>Read the district</b> on the letter: Harbor <i class="dot d-harbor"></i>, Market <i class="dot d-market"></i> or Hill <i class="dot d-hill"></i>. Send it to the bag with the same name, using the arrow that points at that bag.</li>
-        <li><b>No stamp?</b> From 10 AM some letters have none. Press down to return them to sender.</li>
-        <li><b>Route change.</b> From 11 AM, the bags swap places every hour. Look before you sort.</li>
-        <li><b>Forwarded mail.</b> From noon, a crossed-out district means the person moved. Follow the handwriting.</li>
-        <li><b>Express.</b> From 1 PM, striped letters pay double but give you less time.</li>
-        <li><b>Rush hour.</b> From 2 PM the bags move inside the hour too: every 6 seconds, then 4, then 3 in the last hour.</li>
-        <li><b>Streaks</b> raise your multiplier up to x4. A wrong bag or a letter left too long is a complaint. Five complaints and you're sent home, but every 8 in a row brings a thank-you note that clears one.</li>
-      </ol>
-      <p class="keys-line">Solo: arrows or WASD. Versus: player 1 uses WASD, player 2 uses the arrows. P or Esc pauses, M mutes.</p>
-      <button class="mode primary small" id="help-close" data-autofocus type="button"><span class="mode-name">Back</span></button>
+      <div class="notice">
+        <h2>How to sort</h2>
+        <ol class="rules">
+          <li><b>9 AM</b> Send each letter to the sack with its district.</li>
+          <li><b>10 AM</b> No stamp: return to sender.</li>
+          <li><b>11 AM</b> Route change: the sacks swap every hour.</li>
+          <li><b>Noon</b> Forwarded: follow the yellow sticker.</li>
+          <li><b>1 PM</b> Express: double points, less time.</li>
+          <li><b>2 PM</b> Rush hour: the sacks move every few seconds.</li>
+        </ol>
+        <p class="keys-line">Streaks raise the multiplier to x4. Five complaints and you're sent home; eight in a row clears one.</p>
+        <p class="keys-line">Arrows or WASD, or tap a sack. Versus: player 1 on WASD, player 2 on arrows. P pauses, M mutes.</p>
+        <button class="btn primary" id="help-close" data-autofocus type="button"><i data-icon="left"></i><span class="mode-name">Back</span></button>
+      </div>
     </main>
 
     <main id="screen-play" class="screen play" hidden>
       <div class="topbar">
         <span id="mode-label" class="tag">Shift</span>
-        <div id="shift-bar" class="shift-bar" aria-hidden="true"><span></span><em class="rider"></em><i class="truck"><svg class="van" viewBox="0 0 120 64" aria-hidden="true"><rect class="van-box" x="4" y="6" width="72" height="42" rx="5"/><rect class="van-stripe" x="4" y="32" width="72" height="6"/><text class="van-word" x="40" y="25" text-anchor="middle">MAIL</text><path class="van-cab" d="M76 18h22l16 16v14H76z"/><path class="van-glass" d="M81 23h15l10 10H81z"/><rect class="van-ink" x="2" y="46" width="114" height="4" rx="2"/><circle class="van-ink" cx="24" cy="52" r="9"/><circle class="van-hub" cx="24" cy="52" r="3.5"/><circle class="van-ink" cx="96" cy="52" r="9"/><circle class="van-hub" cx="96" cy="52" r="3.5"/></svg><b>5 PM</b></i></div>
-        <button id="pause-btn" class="link-btn" type="button">Pause</button>
+        <div id="shift-bar" class="shift-bar" aria-hidden="true"><span></span><em class="rider"></em><i class="truck"><svg class="van" viewBox="0 0 120 64" aria-hidden="true"><rect class="van-box" x="4" y="6" width="72" height="42" rx="3"/><rect class="van-stripe" x="4" y="30" width="72" height="7"/><text class="van-word" x="40" y="24" text-anchor="middle">MAIL</text><path class="van-cab" d="M76 18h22l16 16v14H76z"/><path class="van-glass" d="M81 23h15l10 10H81z"/><rect class="van-ink" x="2" y="46" width="114" height="4" rx="2"/><circle class="van-ink" cx="24" cy="52" r="9"/><circle class="van-hub" cx="24" cy="52" r="3.5"/><circle class="van-ink" cx="96" cy="52" r="9"/><circle class="van-hub" cx="96" cy="52" r="3.5"/></svg><b>5 PM</b></i></div>
+        <button id="pause-btn" class="icon-btn" type="button" aria-label="Pause" data-icon="pause"></button>
       </div>
       <div id="lead" class="lead" hidden aria-hidden="true"><span class="lead-p1">P1</span><span class="tug"><i></i></span><span class="lead-p2">P2</span><b id="lead-text">Level</b></div>
       <div id="field" class="field"></div>
@@ -98,21 +81,23 @@ import "../styles/main.css";
       <div id="paused" class="paused" hidden>
         <div class="paused-card" role="dialog" aria-label="Paused">
           <h2>On break</h2>
-          <button class="mode primary small" id="resume" type="button"><span class="mode-name">Back to work</span></button>
-          <button class="link-btn" id="quit" type="button">Clock out</button>
-          <button class="link-btn" id="mute-pause" type="button">Sound: on (M)</button>
+          <button class="btn primary" id="resume" type="button"><i data-icon="play"></i><span class="mode-name">Back to work</span></button>
+          <div class="row">
+            <button class="btn" id="quit" type="button"><i data-icon="logOut"></i><span>Clock out</span></button>
+            <button class="icon-btn" id="mute-pause" type="button" aria-label="Sound (M)" aria-pressed="true" data-icon="soundOn"></button>
+          </div>
         </div>
       </div>
     </main>
 
     <main id="screen-results" class="screen results" hidden>
-      <div class="results-head"><h2 id="results-title">The 5 PM truck is loaded</h2><div id="results-van" class="results-van" aria-hidden="true"><svg class="van" viewBox="0 0 120 64" aria-hidden="true"><rect class="van-box" x="4" y="6" width="72" height="42" rx="5"/><rect class="van-stripe" x="4" y="32" width="72" height="6"/><text class="van-word" x="40" y="25" text-anchor="middle">MAIL</text><path class="van-cab" d="M76 18h22l16 16v14H76z"/><path class="van-glass" d="M81 23h15l10 10H81z"/><rect class="van-ink" x="2" y="46" width="114" height="4" rx="2"/><circle class="van-ink" cx="24" cy="52" r="9"/><circle class="van-hub" cx="24" cy="52" r="3.5"/><circle class="van-ink" cx="96" cy="52" r="9"/><circle class="van-hub" cx="96" cy="52" r="3.5"/></svg><i class="parcel p-a"></i><i class="parcel p-b"></i><i class="parcel p-c"></i></div></div>
+      <div class="results-head"><h2 id="results-title">The 5 PM truck is loaded</h2><div id="results-van" class="results-van" aria-hidden="true"><svg class="van" viewBox="0 0 120 64" aria-hidden="true"><rect class="van-box" x="4" y="6" width="72" height="42" rx="3"/><rect class="van-stripe" x="4" y="30" width="72" height="7"/><text class="van-word" x="40" y="24" text-anchor="middle">MAIL</text><path class="van-cab" d="M76 18h22l16 16v14H76z"/><path class="van-glass" d="M81 23h15l10 10H81z"/><rect class="van-ink" x="2" y="46" width="114" height="4" rx="2"/><circle class="van-ink" cx="24" cy="52" r="9"/><circle class="van-hub" cx="24" cy="52" r="3.5"/><circle class="van-ink" cx="96" cy="52" r="9"/><circle class="van-hub" cx="96" cy="52" r="3.5"/></svg><i class="parcel p-a"></i><i class="parcel p-b"></i><i class="parcel p-c"></i></div></div>
       <div id="results-body" class="results-body"></div>
       <p id="match" class="match" hidden></p>
       <div class="results-actions">
-        <button class="mode primary small" id="again" data-autofocus type="button"><span class="mode-name">Another shift</span></button>
-        <button class="link-btn" id="share" type="button">Copy score</button>
-        <button class="link-btn" id="to-title" type="button">Main menu</button>
+        <button class="btn primary" id="again" data-autofocus type="button"><i data-icon="again"></i><span class="mode-name">Another shift</span></button>
+        <button class="btn" id="share" type="button"><i data-icon="copy"></i><span class="share-label">Copy score</span></button>
+        <button class="icon-btn" id="to-title" type="button" aria-label="Main menu" data-icon="home"></button>
       </div>
     </main>
 
