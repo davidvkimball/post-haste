@@ -5,6 +5,7 @@ import {
   MAX_COMPLAINTS,
   SHIFT_MS,
   UNLOCK,
+  FREEZE_MS,
   clockLabel,
   correctDir,
   dailySeed,
@@ -285,6 +286,8 @@ class Desk {
           this.say(msg);
           hourSaid = true;
         }
+        const rule = ruleStamp(e.hour!);
+        if (rule) this.stampRule(rule);
       } else if (e.type === "routeChange") {
         this.moveBags(e.rush === true);
         if (this.primary) sfx.whistle(e.rush === true);
@@ -320,12 +323,29 @@ class Desk {
       }
     }
     const stamp = $(".route-stamp", this.el);
+    if (performance.now() < this.ruleUntil) return; // a new rule's stamp is showing; keep it
     stamp.textContent = rush ? "Bags moved" : "Route change";
     stamp.classList.remove("show");
     void stamp.offsetWidth;
     stamp.classList.add("show");
     clearTimeout(this.stampTimer);
     this.stampTimer = window.setTimeout(() => stamp.classList.remove("show"), rush ? 500 : 900);
+  }
+
+  private ruleUntil = 0;
+
+  // A new rule lands on the desk as a rubber stamp and play holds for a moment,
+  // so the player reads it instead of meeting it as a wrong sort.
+  stampRule(text: string): void {
+    const stamp = $(".route-stamp", this.el);
+    stamp.textContent = text;
+    stamp.classList.remove("show");
+    void stamp.offsetWidth;
+    stamp.classList.add("show");
+    this.g.freeze = Math.max(this.g.freeze, FREEZE_MS * 2);
+    this.ruleUntil = performance.now() + 1300;
+    clearTimeout(this.stampTimer);
+    this.stampTimer = window.setTimeout(() => stamp.classList.remove("show"), 1300);
   }
 
   // A press during the pause after a move: wiggle the stamp so the player knows to wait.
@@ -399,6 +419,14 @@ class Desk {
     clearTimeout(Number(bag.dataset.hintTimer));
     bag.dataset.hintTimer = String(window.setTimeout(() => bag.classList.remove("hint"), 900));
   }
+}
+
+function ruleStamp(hour: number): string {
+  if (hour === UNLOCK.unstamped) return "No stamp? ↓";
+  if (hour === UNLOCK.forwarded) return "Forwarded";
+  if (hour === UNLOCK.express) return "Express ×2";
+  if (hour === 5) return "Rush hour";
+  return "";
 }
 
 function hourMessage(hour: number): string {
