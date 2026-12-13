@@ -15,6 +15,7 @@ A mail-sorting arcade game for the browser. Read the district on each letter and
 | Left / Up / Right (or A / W / D) | Send the letter to the bag on that side |
 | Down (or S) | Return to sender (no stamp) |
 | P or Esc | Pause; Esc again clocks out |
+| M | Sound on or off during a shift |
 
 On a phone, tap a bag or swipe the letter toward it.
 
