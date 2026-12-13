@@ -579,6 +579,7 @@ function results(): void {
   const box = $("#results-body");
   const match = $("#match");
   match.hidden = mode !== "versus";
+  $("#screen-results").classList.toggle("vs", mode === "versus");
   $("#again .mode-name").textContent = mode === "versus" ? "Rematch" : "Another shift";
   if (mode === "versus") {
     const [a, b] = desks.map((d) => d.g) as [Game, Game];
@@ -593,6 +594,7 @@ function results(): void {
         w1 === w2 ? `Best of three: level at ${w1} each.` : `Best of three: Player ${w1 > w2 ? 1 : 2} leads ${Math.max(w1, w2)} to ${Math.min(w1, w2)}.`;
     }
     $("#results-title").textContent = winner ? `Player ${winner} wins the route` : "Dead heat";
+    if (winner) match.textContent = `By ${Math.abs(a.score - b.score)} pts. ${match.textContent}`;
     box.innerHTML = [a, b]
       .map(
         (g, i) => `<div class="card ${winner === i + 1 ? "win" : ""}"><h3>Player ${i + 1}</h3>
