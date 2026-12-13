@@ -321,6 +321,7 @@ kbd {
   .meter { gap: 10px; }
   .clock { font-size: 1.2rem; min-width: 0; }
   .complaints i { width: 16px; height: 11px; }
+  .bag-count { display: none; }
 }
 
 @media (prefers-reduced-motion: reduce) {
