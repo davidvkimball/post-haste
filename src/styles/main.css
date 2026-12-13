@@ -181,6 +181,44 @@ kbd {
 .shift-bar span { position: absolute; inset: 0; background: var(--blue); transform-origin: left; transform: scaleX(0); border-radius: 4px; }
 .truck { position: absolute; right: 6px; top: 50%; translate: 0 -50%; font-style: normal; font-family: var(--display); font-weight: 700; font-size: 0.72rem; line-height: 1; color: var(--pink); background: var(--paper); padding: 1px 5px; border-radius: 4px; border: 2px solid var(--pink); }
 .shift-bar { height: 18px; }
+/* The shift bar is the road to the 5 PM truck: a dashed center line, a letter riding the
+   leading edge of the day, and the mail van waiting at the end. */
+.shift-bar { background: repeating-linear-gradient(90deg, rgb(31 36 64 / 0.28) 0 10px, transparent 10px 20px) center / 100% 2px no-repeat, var(--paper-2); }
+.shift-bar span { opacity: 0.92; }
+.rider {
+  position: absolute; top: 50%; left: calc(var(--p, 0) * 100%); translate: -50% -50%; z-index: 1;
+  width: 22px; height: 15px; border-radius: 2px; background: #fbf8f1; border: 2px solid var(--ink);
+  background-image: linear-gradient(152deg, transparent 46%, var(--ink) 47% 53%, transparent 54%), linear-gradient(28deg, transparent 46%, var(--ink) 47% 53%, transparent 54%);
+  background-size: 50% 100%; background-position: left top, right top; background-repeat: no-repeat;
+}
+.truck { display: flex; align-items: center; gap: 4px; right: -4px; padding: 0 4px 0 2px; border: 0; background: transparent; z-index: 2; }
+.truck .van { width: 46px; height: auto; display: block; filter: drop-shadow(2px 2px 0 rgb(31 36 64 / 0.25)); }
+.truck b { font-weight: 700; background: var(--paper); border: 2px solid var(--pink); border-radius: 4px; padding: 1px 5px; }
+.van-box { fill: var(--blue); stroke: var(--ink); stroke-width: 2.5; }
+.van-stripe { fill: var(--pink); }
+.van-word { fill: #fbf8f1; font-family: var(--display); font-weight: 700; font-size: 15px; letter-spacing: 1px; }
+.van-cab { fill: var(--pink); stroke: var(--ink); stroke-width: 2.5; stroke-linejoin: round; }
+.van-glass { fill: #dbe6ff; }
+.van-ink { fill: var(--ink); }
+.van-hub { fill: var(--paper); }
+.results-head { display: flex; align-items: center; gap: 28px; flex-wrap: wrap; margin-bottom: 18px; }
+.results-head h2 { margin-bottom: 0; }
+.results-van { position: relative; width: 150px; flex: none; }
+.results-van .van { width: 100%; height: auto; display: block; }
+.parcel { position: absolute; width: 18px; height: 14px; border: 2px solid var(--ink); border-radius: 2px; bottom: 74%; }
+.parcel.p-a { left: 10%; background: var(--blue); }
+.parcel.p-b { left: 25%; background: var(--pink); bottom: 80%; }
+.parcel.p-c { left: 40%; background: var(--yellow); }
+@media (prefers-reduced-motion: no-preference) {
+  .results:not([hidden]) .results-van { animation: van-in 0.7s cubic-bezier(.2,.8,.2,1) both; }
+  .results:not([hidden]) .parcel { animation: parcel-drop 0.45s ease-in both; }
+  .results:not([hidden]) .parcel.p-a { animation-delay: 0.55s; }
+  .results:not([hidden]) .parcel.p-b { animation-delay: 0.7s; }
+  .results:not([hidden]) .parcel.p-c { animation-delay: 0.85s; }
+}
+@keyframes van-in { from { transform: translateX(-60px); opacity: 0; } }
+@keyframes parcel-drop { from { transform: translateY(-40px); opacity: 0; } }
+.results.vs .results-head { justify-content: center; }
 .field { flex: 1; display: grid; gap: 18px; }
 .field.versus { grid-template-columns: 1fr; }
 @media (min-width: 900px) { .field.versus { grid-template-columns: 1fr 1fr; } }
@@ -455,4 +493,10 @@ kbd {
     .screen.results { display: flex; flex-direction: column; justify-content: center; }
     .results.vs { min-height: calc(100dvh / 1.4); }
   }
+}
+
+@media (max-width: 600px) {
+  .results-head { gap: 10px; margin-bottom: 12px; }
+  .results-van { width: 92px; }
+  .truck .van { width: 34px; }
 }

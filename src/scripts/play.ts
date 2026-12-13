@@ -547,6 +547,7 @@ function loop(now: number): void {
     const t = Math.max(...desks.map((d) => d.g.t));
     music.setHour(Math.max(...desks.map((d) => d.g.hour)));
     $("#shift-bar span").style.transform = `scaleX(${Math.min(1, t / SHIFT_MS)})`;
+    $("#shift-bar").style.setProperty("--p", String(Math.min(1, t / SHIFT_MS)));
     checkEnd();
   }
   if (running) raf = requestAnimationFrame(loop);
@@ -617,6 +618,7 @@ function results(): void {
     if (isBest && !document.documentElement.classList.contains("shot")) store.set(key, String(g.score));
     $("#results-title").textContent =
       g.overReason === "complaints" ? "Sent home early" : "The 5 PM truck is loaded";
+    $("#results-van").hidden = g.overReason === "complaints";
     const up = nextRank(g.score);
     const most = Math.max(1, ...g.sheet.map((h) => h.sorted));
     const sheet = g.sheet
@@ -794,6 +796,7 @@ refreshBests();
     d.react(step(d.g, 0));
   });
   $("#shift-bar span").style.transform = `scaleX(${Math.min(1, desks[0]!.g.t / SHIFT_MS)})`;
+  $("#shift-bar").style.setProperty("--p", String(Math.min(1, desks[0]!.g.t / SHIFT_MS)));
   if (m === "versus") updateLead();
   if (shot === "results") {
     for (const d of desks) d.g.over = true;

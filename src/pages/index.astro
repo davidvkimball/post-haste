@@ -89,7 +89,7 @@ import "../styles/main.css";
     <main id="screen-play" class="screen play" hidden>
       <div class="topbar">
         <span id="mode-label" class="tag">Shift</span>
-        <div id="shift-bar" class="shift-bar" aria-hidden="true"><span></span><i class="truck">5 PM</i></div>
+        <div id="shift-bar" class="shift-bar" aria-hidden="true"><span></span><em class="rider"></em><i class="truck"><svg class="van" viewBox="0 0 120 64" aria-hidden="true"><rect class="van-box" x="4" y="6" width="72" height="42" rx="5"/><rect class="van-stripe" x="4" y="32" width="72" height="6"/><text class="van-word" x="40" y="25" text-anchor="middle">MAIL</text><path class="van-cab" d="M76 18h22l16 16v14H76z"/><path class="van-glass" d="M81 23h15l10 10H81z"/><rect class="van-ink" x="2" y="46" width="114" height="4" rx="2"/><circle class="van-ink" cx="24" cy="52" r="9"/><circle class="van-hub" cx="24" cy="52" r="3.5"/><circle class="van-ink" cx="96" cy="52" r="9"/><circle class="van-hub" cx="96" cy="52" r="3.5"/></svg><b>5 PM</b></i></div>
         <button id="pause-btn" class="link-btn" type="button">Pause</button>
       </div>
       <div id="lead" class="lead" hidden aria-hidden="true"><span class="lead-p1">P1</span><span class="tug"><i></i></span><span class="lead-p2">P2</span><b id="lead-text">Level</b></div>
@@ -106,7 +106,7 @@ import "../styles/main.css";
     </main>
 
     <main id="screen-results" class="screen results" hidden>
-      <h2 id="results-title">The 5 PM truck is loaded</h2>
+      <div class="results-head"><h2 id="results-title">The 5 PM truck is loaded</h2><div id="results-van" class="results-van" aria-hidden="true"><svg class="van" viewBox="0 0 120 64" aria-hidden="true"><rect class="van-box" x="4" y="6" width="72" height="42" rx="5"/><rect class="van-stripe" x="4" y="32" width="72" height="6"/><text class="van-word" x="40" y="25" text-anchor="middle">MAIL</text><path class="van-cab" d="M76 18h22l16 16v14H76z"/><path class="van-glass" d="M81 23h15l10 10H81z"/><rect class="van-ink" x="2" y="46" width="114" height="4" rx="2"/><circle class="van-ink" cx="24" cy="52" r="9"/><circle class="van-hub" cx="24" cy="52" r="3.5"/><circle class="van-ink" cx="96" cy="52" r="9"/><circle class="van-hub" cx="96" cy="52" r="3.5"/></svg><i class="parcel p-a"></i><i class="parcel p-b"></i><i class="parcel p-c"></i></div></div>
       <div id="results-body" class="results-body"></div>
       <p id="match" class="match" hidden></p>
       <div class="results-actions">
