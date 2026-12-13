@@ -324,6 +324,14 @@ class Desk {
     this.stampTimer = window.setTimeout(() => stamp.classList.remove("show"), rush ? 500 : 900);
   }
 
+  // A press during the pause after a move: wiggle the stamp so the player knows to wait.
+  nudge(): void {
+    const stamp = $(".route-stamp", this.el);
+    stamp.classList.remove("nudge");
+    void stamp.offsetWidth;
+    stamp.classList.add("nudge");
+  }
+
   private big(text: string): void {
     const b = $(".big-pop", this.el);
     b.textContent = text;
@@ -451,6 +459,7 @@ function start(m: Mode, fixedSeed?: number): void {
     const g = newGame(seed);
     const desk: Desk = new Desk(field, g, m === "versus" ? `Player ${i + 1}` : null, hintSets[i]!, (dir) => {
       if (!running || paused || desk.g.over) return;
+      if (desk.g.freeze > 0) return desk.nudge();
       desk.react(sort(desk.g, dir));
       checkEnd();
     });
@@ -632,7 +641,8 @@ document.addEventListener("keydown", (e) => {
       if (map[dir].includes(e.code)) {
         e.preventDefault();
         const desk = desks[i]!;
-        if (!desk.g.over) {
+        if (desk.g.freeze > 0) desk.nudge();
+        else if (!desk.g.over) {
           desk.react(sort(desk.g, dir));
           checkEnd();
         }

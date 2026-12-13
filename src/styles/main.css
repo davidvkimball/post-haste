@@ -214,6 +214,8 @@ kbd {
   padding: 0.05em 0.45em; background: rgb(255 253 246 / 0.6); transform: rotate(-12deg); mix-blend-mode: multiply;
 }
 .route-stamp.show { opacity: 0.92; animation: slam 0.28s cubic-bezier(.3,1.6,.6,1); }
+.route-stamp.show.nudge { animation: nudge 0.2s ease-in-out; }
+@keyframes nudge { 30% { translate: -6px 0; } 70% { translate: 6px 0; } }
 @keyframes slam { from { opacity: 0; transform: rotate(-12deg) translateY(-40px); } }
 .big-pop {
   position: absolute; z-index: 7; pointer-events: none; opacity: 0; right: 4%; top: 2%;
