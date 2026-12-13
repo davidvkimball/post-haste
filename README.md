@@ -8,7 +8,7 @@ A mail-sorting arcade game for the browser. Read the district on each letter and
 
 - **Start shift:** one working day, 9 AM to 5 PM, about 90 seconds.
 - **Daily route:** the same mail and the same bag moves for everyone today.
-- **Versus:** two sorters at one keyboard, the same mailbag at the same moment (player 1 WASD, player 2 arrows).
+- **Versus:** two sorters, the same mailbag at the same moment, best of three. One keyboard (player 1 WASD, player 2 arrows) or one phone (each player taps their own desk). A tug-of-war bar shows who leads.
 
 | Key | Action |
 | --- | --- |
@@ -33,8 +33,9 @@ Fast sorts earn a speed bonus, and streaks raise the multiplier up to x4. A wron
 
 | | |
 | --- | --- |
-| ![Sorting at 2 PM](docs/shot-play.png) | ![Versus](docs/shot-versus.png) |
-| ![Results and day sheet](docs/shot-results.png) | ![Phone](docs/shot-phone.png) |
+| ![Route change](docs/shot-route.png) | ![Versus with the lead bar](docs/shot-versus.png) |
+| ![Results and day sheet](docs/shot-results.png) | ![Versus winner, best of three](docs/versus-results.png) |
+| ![Phone](docs/shot-phone.png) | ![Versus on a phone](docs/versus390.png) |
 
 ## Run it
 
