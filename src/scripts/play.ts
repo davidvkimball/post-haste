@@ -314,8 +314,11 @@ class Desk {
         const old = before.get(this.g.bins[b]);
         if (!old || typeof btn.animate !== "function") continue;
         const now = btn.getBoundingClientRect();
-        const dx = old.left + old.width / 2 - (now.left + now.width / 2);
-        const dy = old.top + old.height / 2 - (now.top + now.height / 2);
+        // Rects are in screen pixels; on big screens the play screen is zoomed, so
+        // convert back to the bag's own CSS pixels.
+        const z = screenZoom(btn);
+        const dx = (old.left + old.width / 2 - (now.left + now.width / 2)) / z;
+        const dy = (old.top + old.height / 2 - (now.top + now.height / 2)) / z;
         btn.animate(
           [{ transform: `translate(${dx}px, ${dy}px)`, zIndex: 5 }, { transform: "none", zIndex: 5 }],
           { duration: rush ? 260 : 480, easing: "cubic-bezier(.2,.8,.2,1)" },
@@ -799,3 +802,11 @@ refreshBests();
 })();
 
 export { ARROW };
+
+// The CSS zoom set on the enclosing screen (big-window scaling), or 1.
+function screenZoom(el: Element): number {
+  const screen = el.closest(".screen");
+  if (!screen || typeof getComputedStyle !== "function") return 1;
+  const z = parseFloat(getComputedStyle(screen).getPropertyValue("zoom"));
+  return Number.isFinite(z) && z > 0 ? z : 1;
+}

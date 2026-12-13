@@ -438,3 +438,11 @@ kbd {
   .sorter { max-height: calc(100dvh - 150px); }
   .field:not(.versus) .current-wrap { width: min(100%, 640px, max(320px, calc((100dvh - 300px) * 1.55))); }
 }
+
+/* Big, tall desktop windows (1440p and up): scale the desk and results up so the
+   game fills the screen instead of the top half. */
+@media (min-width: 1800px) and (min-height: 1200px) {
+  .screen.play, .screen.results { zoom: 1.4; min-height: calc(100dvh / 1.4); }
+  .screen.results { display: flex; flex-direction: column; justify-content: center; }
+  .results.vs { min-height: calc(100dvh / 1.4 - 80px); }
+}
