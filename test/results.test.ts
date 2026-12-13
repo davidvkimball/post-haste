@@ -18,7 +18,7 @@ window.document.body.innerHTML = body;
 await import("../src/scripts/play.ts?results");
 after(() => window.happyDOM.close());
 
-test("a full scripted shift ends on the results screen with a saved best", async () => {
+test("a full scripted shift ends on the results screen; the screenshot hook saves nothing", async () => {
   await new Promise((r) => window.setTimeout(r, 700));
   const doc = window.document;
   assert.equal(doc.querySelector("#screen-results")!.hasAttribute("hidden"), false);
@@ -28,8 +28,8 @@ test("a full scripted shift ends on the results screen with a saved best", async
   assert.match(text, /5:00 PM/);
   const score = Number(doc.querySelector(".big")!.textContent!.replace(/\D/g, ""));
   assert.ok(score > 1500, `score ${score}`);
-  assert.equal(window.localStorage.getItem("ph-best-shift"), String(score));
-  assert.match(doc.querySelector("#best-shift")!.textContent!, /^Best \d+$/);
+  assert.equal(window.localStorage.getItem("ph-best-shift"), null);
+  assert.equal(window.localStorage.length, 0);
   assert.equal(doc.querySelectorAll(".sheet-list li").length, 8);
   assert.match(text, /pts to /);
   assert.equal((doc.querySelector("#share") as unknown as HTMLElement).hidden, false);

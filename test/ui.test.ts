@@ -72,6 +72,25 @@ test("a shift: countdown, sort by keys and by tapping a bag, pause, quit", async
   assert.deepEqual(screen(), ["title"], "no stray loop brings the game back");
 });
 
+test("after clocking out from the break screen, Esc in the next countdown does nothing", async () => {
+  ($("[data-start=shift]") as HTMLButtonElement).click();
+  await sleep(2200);
+  key("Escape"); // pause
+  key("Escape"); // clock out
+  assert.deepEqual(screen(), ["title"]);
+  ($("[data-start=shift]") as HTMLButtonElement).click();
+  key("Escape");
+  assert.deepEqual(screen(), ["play"], "Esc during the countdown must not quit");
+  assert.equal($("#paused").hidden, true);
+  await sleep(2200);
+  // a right-click on a bag does not sort
+  const before = $(".current .env").getAttribute("aria-label");
+  $(".bag-left").dispatchEvent(new window.PointerEvent("pointerdown", { bubbles: true, button: 2 }) as never);
+  assert.equal($(".current .env").getAttribute("aria-label"), before);
+  key("Escape");
+  key("Escape");
+});
+
 test("versus: WASD drives player 1, arrows drive player 2, same mail on both desks", async () => {
   ($("[data-start=versus]") as HTMLButtonElement).click();
   await sleep(2200);

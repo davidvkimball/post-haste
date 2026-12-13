@@ -105,6 +105,7 @@ class Desk {
   g: Game;
   onSort: (dir: Dir) => void;
   private shownIndex = -1;
+  private popTimer = 0;
   private delivered: Record<District, number> = { harbor: 0, market: 0, hill: 0 };
   private keyHint: Record<Dir, string>;
 
@@ -118,10 +119,10 @@ class Desk {
     this.el.innerHTML = `
       ${label ? `<h2 class="desk-name">${label}</h2>` : ""}
       <div class="meter">
-        <span class="clock" aria-label="Time of day"></span>
+        <span class="clock"></span>
         <span class="score"><b>0</b> pts</span>
-        <span class="mult" aria-label="Multiplier">x1</span>
-        <span class="complaints" aria-label="Complaints"></span>
+        <span class="mult">x1</span>
+        <span class="complaints" role="img" aria-label="Complaints: 0 of 5"></span>
       </div>
       <div class="sorter">
         ${BINS.map((b) => `<button class="bag bag-${b}" data-dir="${b}" type="button"><span class="bag-fill" aria-hidden="true"></span><span class="bag-shape"></span><span class="bag-name"></span><kbd>${hints[b]}</kbd><span class="bag-count" aria-hidden="true"></span></button>`).join("")}
@@ -138,6 +139,7 @@ class Desk {
     root.appendChild(this.el);
     this.el.querySelectorAll<HTMLButtonElement>(".bag").forEach((btn) => {
       btn.addEventListener("pointerdown", (e) => {
+        if (e.button !== 0) return;
         e.preventDefault();
         this.onSort(btn.dataset.dir as Dir);
       });
@@ -155,6 +157,7 @@ class Desk {
     const slot = $(".slot", this.el);
     let start: { x: number; y: number; id: number } | null = null;
     slot.addEventListener("pointerdown", (e) => {
+      if (e.button !== 0) return;
       start = { x: e.clientX, y: e.clientY, id: e.pointerId };
     });
     slot.addEventListener("pointerup", (e) => {
@@ -201,8 +204,11 @@ class Desk {
     mult.textContent = `x${m}`;
     mult.dataset.level = String(m);
     const c = $(".complaints", this.el);
-    c.innerHTML = Array.from({ length: MAX_COMPLAINTS }, (_, i) => `<i class="${i < g.complaints ? "on" : ""}"></i>`).join("");
-    c.setAttribute("aria-label", `Complaints: ${g.complaints} of ${MAX_COMPLAINTS}`);
+    if (c.dataset.n !== String(g.complaints)) {
+      c.dataset.n = String(g.complaints);
+      c.innerHTML = Array.from({ length: MAX_COMPLAINTS }, (_, i) => `<i class="${i < g.complaints ? "on" : ""}"></i>`).join("");
+      c.setAttribute("aria-label", `Complaints: ${g.complaints} of ${MAX_COMPLAINTS}`);
+    }
     if (g.letter.index !== this.shownIndex) {
       this.shownIndex = g.letter.index;
       $(".current", this.el).innerHTML = letterHTML(g.letter, "in");
@@ -245,6 +251,7 @@ class Desk {
         this.el.classList.remove("moved");
         void this.el.offsetWidth;
         this.el.classList.add("moved");
+        window.setTimeout(() => this.el.classList.remove("moved"), 650);
         this.say(`${hourName(e.hour!)}: route change! The bags moved.`);
       }
     }
@@ -263,6 +270,7 @@ class Desk {
     if (reduceMotion()) return;
     const ghost = document.createElement("div");
     ghost.className = `flyer fly-${dir} ${good ? "" : "fail"}`;
+    ghost.setAttribute("aria-hidden", "true");
     ghost.innerHTML = letterHTML(l);
     $(".slot", this.el).appendChild(ghost);
     setTimeout(() => ghost.remove(), 420);
@@ -274,6 +282,8 @@ class Desk {
     p.className = `pop ${kind}`;
     void p.offsetWidth;
     p.classList.add("show");
+    clearTimeout(this.popTimer);
+    this.popTimer = window.setTimeout(() => p.classList.remove("show"), 650);
   }
 
   private thump(dir: Dir): void {
@@ -288,6 +298,8 @@ class Desk {
     bag.classList.remove("hint");
     void bag.offsetWidth;
     bag.classList.add("hint");
+    clearTimeout(Number(bag.dataset.hintTimer));
+    bag.dataset.hintTimer = String(window.setTimeout(() => bag.classList.remove("hint"), 900));
   }
 }
 
@@ -328,6 +340,8 @@ function bestKey(m: Mode, seed: number): string {
 function start(m: Mode, fixedSeed?: number): void {
   unlockAudio();
   mode = m;
+  paused = false;
+  $("#paused").hidden = true;
   const seed = fixedSeed ?? (m === "daily" ? dailySeed(new Date()) : (Math.random() * 2 ** 32) >>> 0);
   const field = $("#field");
   field.innerHTML = "";
@@ -368,6 +382,7 @@ function countdown(): void {
       for (const d of desks) d.say("9 AM: sort to the bag with the same district.");
       running = true;
       paused = false;
+      if (document.hidden) togglePause();
       last = performance.now();
       raf = requestAnimationFrame(loop);
       return;
@@ -389,7 +404,7 @@ function loop(now: number): void {
     for (const d of desks) {
       if (!d.g.over) d.react(step(d.g, dt));
     }
-    const t = desks[0]!.g.t;
+    const t = Math.max(...desks.map((d) => d.g.t));
     $("#shift-bar span").style.transform = `scaleX(${Math.min(1, t / SHIFT_MS)})`;
     checkEnd();
   }
@@ -423,7 +438,7 @@ function results(): void {
     const key = bestKey(mode, g.seed);
     const prev = Number(store.get(key) ?? 0);
     const isBest = g.score > prev;
-    if (isBest) store.set(key, String(g.score));
+    if (isBest && !document.documentElement.classList.contains("shot")) store.set(key, String(g.score));
     $("#results-title").textContent =
       g.overReason === "complaints" ? "Sent home early" : "The 5 PM truck is loaded";
     const up = nextRank(g.score);
@@ -451,6 +466,7 @@ function results(): void {
 
 function quit(): void {
   running = false;
+  paused = false;
   clearTimeout(countdownTimer);
   cancelAnimationFrame(raf);
   $("#countdown").hidden = true;
@@ -528,8 +544,7 @@ $("#share").addEventListener("click", async () => {
 });
 const mute = $<HTMLButtonElement>("#mute");
 const syncMute = () => {
-  mute.textContent = isMuted() ? "Sound off" : "Sound on";
-  mute.setAttribute("aria-pressed", String(!isMuted()));
+  mute.textContent = isMuted() ? "Sound: off" : "Sound: on";
 };
 mute.addEventListener("click", () => {
   setMuted(!isMuted());
