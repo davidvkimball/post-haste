@@ -594,7 +594,8 @@ function results(): void {
         w1 === w2 ? `Best of three: level at ${w1} each.` : `Best of three: Player ${w1 > w2 ? 1 : 2} leads ${Math.max(w1, w2)} to ${Math.min(w1, w2)}.`;
     }
     $("#results-title").textContent = winner ? `Player ${winner} wins the route` : "Dead heat";
-    if (winner) match.textContent = `By ${Math.abs(a.score - b.score)} pts. ${match.textContent}`;
+    const margin = Math.abs(a.score - b.score);
+    if (winner) match.textContent = `By ${margin} ${margin === 1 ? "pt" : "pts"}. ${match.textContent}`;
     box.innerHTML = [a, b]
       .map(
         (g, i) => `<div class="card ${winner === i + 1 ? "win" : ""}"><h3>Player ${i + 1}</h3>

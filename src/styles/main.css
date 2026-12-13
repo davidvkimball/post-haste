@@ -205,8 +205,7 @@ kbd {
 .slot { grid-area: slot; position: relative; display: grid; place-items: center; touch-action: none; min-height: 200px; }
 @media (min-width: 601px) {
   .sorter { max-height: 640px; align-self: center; width: 100%; }
-  .sorter { max-height: min(640px, calc(100dvh - 150px)); }
-  .field:not(.versus) .current-wrap { width: min(100%, 640px, calc((100dvh - 300px) * 1.55)); }
+  .field:not(.versus) .current-wrap { width: min(100%, 640px); }
 }
 .slot.frozen .current { opacity: 0.55; filter: grayscale(0.4); }
 .route-stamp {
@@ -426,3 +425,10 @@ kbd {
 .results.vs .card.win { box-shadow: 10px 10px 0 var(--pink); }
 .results.vs .results-actions { justify-content: center; }
 .results.vs .match { font-size: 1.25rem; }
+
+/* Short laptop screens (1366x768 gives a viewport about 657 tall): size the desk by height
+   so the rule banner stays on screen. Only where there is room for it to work. */
+@media (min-width: 601px) and (min-height: 560px) and (max-height: 800px) {
+  .sorter { max-height: calc(100dvh - 150px); }
+  .field:not(.versus) .current-wrap { width: min(100%, 640px, max(320px, calc((100dvh - 300px) * 1.55))); }
+}
