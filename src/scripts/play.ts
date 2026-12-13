@@ -26,6 +26,7 @@ import {
   type Letter,
 } from "../game.ts";
 import { sfx, music, unlockAudio, setMuted, isMuted } from "../audio.ts";
+import { slideBag, loadTruck } from "./choreo.ts";
 
 type Mode = "shift" | "daily" | "versus";
 
@@ -320,10 +321,7 @@ class Desk {
         const z = screenZoom(btn);
         const dx = (old.left + old.width / 2 - (now.left + now.width / 2)) / z;
         const dy = (old.top + old.height / 2 - (now.top + now.height / 2)) / z;
-        btn.animate(
-          [{ transform: `translate(${dx}px, ${dy}px)`, zIndex: 5 }, { transform: "none", zIndex: 5 }],
-          { duration: rush ? 260 : 480, easing: "cubic-bezier(.2,.8,.2,1)" },
-        );
+        slideBag(btn, dx, dy, rush);
       }
     }
     const stamp = $(".route-stamp", this.el);
@@ -456,7 +454,9 @@ function show(name: Screen): void {
     el.hidden = s !== name;
   }
   const focusTarget = document.querySelector<HTMLElement>(`#screen-${name} [data-autofocus]`);
-  focusTarget?.focus();
+  // focus the main action without scrolling it into view: each screen opens at its top
+  focusTarget?.focus({ preventScroll: true });
+  window.scrollTo?.(0, 0);
 }
 
 let raf = 0;
@@ -640,6 +640,7 @@ function results(): void {
     $(".share-label", share).textContent = "Copy score";
   }
   show("results");
+  if (!reduceMotion() && !document.documentElement.classList.contains("shot")) loadTruck($("#screen-results"));
   refreshBests();
 }
 

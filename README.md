@@ -57,7 +57,10 @@ pnpm build      # static site in dist/
 - `src/scripts/play.ts`: screens, input (keys, taps, swipes), animation.
 - `src/audio.ts`: every sound and the music loop (bass, woodblock, hi-hat, faster each hour) are synthesized with Web Audio; there are no audio files.
 - `test/`: rule tests and scripted shifts (a perfect sorter, a careless one, an idle one), page tests in happy-dom, and a full shift through the real page to the results screen.
-- `scripts/shots.sh`: screenshots of the production build (`?shot=play&t=62000` freezes a desk at 2:12 PM).
+- `scripts/shots.mjs`: screenshots of the production build in headless Chromium with audio muted (`?shot=play&t=62000` freezes a desk at 2:12 PM); `--cover` also renders the cover and social image.
+- `src/scripts/choreo.ts`: the route-change slide and the results-screen truck loading, built on Motion.
+
+Third-party code, fonts and techniques are listed in [CREDITS.md](CREDITS.md).
 
 ## Credits
 

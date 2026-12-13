@@ -12,7 +12,8 @@
   },
   "license": "MIT",
   "dependencies": {
-    "astro": "^7.5.0"
+    "astro": "^7.5.0",
+    "motion": "^15.0.2"
   },
   "devDependencies": {
     "@types/node": "^26.6.11",
