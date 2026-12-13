@@ -114,6 +114,8 @@ class Desk {
   private lowWarned = -1;
   private delivered: Record<District, number> = { harbor: 0, market: 0, hill: 0 };
   private keyHint: Record<Dir, string>;
+  /** In versus both desks see shared events (hours, bag moves); only the first plays their sounds. */
+  primary = true;
 
   constructor(root: HTMLElement, g: Game, label: string | null, hints: Record<Dir, string>, onSort: (dir: Dir) => void) {
     this.g = g;
@@ -277,7 +279,7 @@ class Desk {
         this.say("A thank-you note! One complaint cleared.");
         sfx.bell();
       } else if (e.type === "hour") {
-        sfx.bell();
+        if (this.primary) sfx.bell();
         const msg = hourMessage(e.hour!);
         if (msg) {
           this.say(msg);
@@ -285,7 +287,7 @@ class Desk {
         }
       } else if (e.type === "routeChange") {
         this.moveBags(e.rush === true);
-        sfx.whistle(e.rush === true);
+        if (this.primary) sfx.whistle(e.rush === true);
         if (!hourSaid) this.say(e.rush ? "The bags moved!" : `${hourName(e.hour!)}: route change! The bags moved.`);
       }
     }
@@ -465,6 +467,7 @@ function start(m: Mode, fixedSeed?: number): void {
       desk.react(sort(desk.g, dir));
       checkEnd();
     });
+    desk.primary = i === 0;
     desks.push(desk);
   }
   $("#mode-label").textContent = m === "daily" ? "Daily route" : m === "versus" ? "Versus" : "Shift";
@@ -634,6 +637,11 @@ function refreshBests(): void {
 document.addEventListener("keydown", (e) => {
   const playing = !$("#screen-play").hidden;
   if (!playing) return;
+  if (e.repeat) return; // a held Esc must not pause and then clock out
+  if (e.code === "KeyM") {
+    toggleMute();
+    return;
+  }
   if (e.code === "Escape") {
     if (paused) quit();
     else togglePause();
@@ -644,7 +652,7 @@ document.addEventListener("keydown", (e) => {
     togglePause();
     return;
   }
-  if (!running || paused || e.repeat) return;
+  if (!running || paused) return;
   for (let i = 0; i < desks.length; i++) {
     const map = keyMaps[i]!;
     for (const dir of ["left", "up", "right", "down"] as Dir[]) {
@@ -688,15 +696,16 @@ $("#share").addEventListener("click", async () => {
     btn.textContent = "Copy failed";
   }
 });
-const mute = $<HTMLButtonElement>("#mute");
+const muteButtons = [$<HTMLButtonElement>("#mute"), $<HTMLButtonElement>("#mute-pause")];
 const syncMute = () => {
-  mute.textContent = isMuted() ? "Sound: off" : "Sound: on";
+  for (const b of muteButtons) b.textContent = `Sound: ${isMuted() ? "off" : "on"}${b.id === "mute-pause" ? " (M)" : ""}`;
 };
-mute.addEventListener("click", () => {
+function toggleMute(): void {
   setMuted(!isMuted());
   store.set("ph-muted", isMuted() ? "1" : "0");
   syncMute();
-});
+}
+for (const b of muteButtons) b.addEventListener("click", toggleMute);
 setMuted(store.get("ph-muted") === "1");
 syncMute();
 refreshBests();

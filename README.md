@@ -52,7 +52,7 @@ pnpm build      # static site in dist/
 
 ## How it's built
 
-- `src/game.ts`: the rules, with no DOM. Letters are generated from the seed and their index, so two players on the same seed get identical mail and bag layouts at the same time of day.
+- `src/game.ts`: the rules, with no DOM. Letters are generated from the seed and their index, so two players on the same seed get the same mail order (district and addressee) and the same bag layouts at the same time of day. Stamps, forwarding and express depend on the hour a letter is dealt, so a faster player meets them on different letters.
 - `src/scripts/play.ts`: screens, input (keys, taps, swipes), animation.
 - `src/audio.ts`: every sound and the music loop (bass, woodblock, hi-hat, faster each hour) are synthesized with Web Audio; there are no audio files.
 - `test/`: rule tests and scripted shifts (a perfect sorter, a careless one, an idle one), page tests in happy-dom, and a full shift through the real page to the results screen.
