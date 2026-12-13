@@ -441,6 +441,14 @@ kbd {
 
 /* Big, tall desktop windows (1440p and up): scale the desk and results up so the
    game fills the screen instead of the top half. */
+@supports (zoom: 1.2) {
+  /* 1080p-class windows: a smaller step. */
+  @media (min-width: 1600px) and (min-height: 1000px) and (max-height: 1199.98px) {
+    .screen.play, .screen.results { zoom: 1.2; min-height: calc(100dvh / 1.2); }
+    .screen.results { display: flex; flex-direction: column; justify-content: center; }
+    .results.vs { min-height: calc(100dvh / 1.2); }
+  }
+}
 @supports (zoom: 1.4) {
   @media (min-width: 1840px) and (min-height: 1200px) {
     .screen.play, .screen.results { zoom: 1.4; min-height: calc(100dvh / 1.4); }
