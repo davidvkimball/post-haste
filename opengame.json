@@ -3,7 +3,7 @@
   "title": "Post Haste",
   "tagline": "auto",
   "description": "auto",
-  "genre": "auto",
+  "genre": "party-social-sandbox",
   "kind": "game",
   "build": {
     "command": "pnpm run build",
