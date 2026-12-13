@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   BINS, DISTRICTS, HOURS, HOUR_MS, MAX_COMPLAINTS, SHIFT_MS, UNLOCK,
-  binsFor, clockLabel, nextRank, correctDir, dailySeed, makeLetter, multiplier, newGame, patienceFor, rank, sort, step, target,
+  binsFor, clockLabel, nextRank, THANKS_STREAK, layout, routeSlot, FREEZE_MS, hourName, correctDir, dailySeed, makeLetter, multiplier, newGame, patienceFor, rank, sort, step, target,
   type Dir, type Game, type GameEvent,
 } from "../src/game.ts";
 
@@ -13,6 +13,8 @@ function play(seed: number, pick: (g: Game, n: number) => Dir | null, think = 60
   let n = 0;
   while (!g.over && n < 5000) {
     events.push(...step(g, think));
+    if (g.over) break;
+    if (g.freeze > 0) events.push(...step(g, g.freeze)); // wait for the bags to settle, as a player would
     if (g.over) break;
     const d = pick(g, n++);
     if (d) events.push(...sort(g, d));
@@ -62,15 +64,43 @@ test("target: unstamped goes back, forwarded follows the handwriting", () => {
   assert.equal(correctDir(g, { ...l, district: "harbor", forwardTo: null }), "left");
 });
 
-test("bags stay put until noon, then change every hour, always a valid layout", () => {
+test("bags stay put until 11 AM, then move every hour, then faster in the rush; every move is a real change", () => {
   for (const seed of [1, 2, 3, 4242, 0xffffffff]) {
     for (let h = 0; h < UNLOCK.routeChange; h++) assert.deepEqual(binsFor(seed, h), { left: "harbor", up: "market", right: "hill" });
-    for (let h = UNLOCK.routeChange; h < HOURS; h++) {
-      const now = binsFor(seed, h), prev = binsFor(seed, h - 1);
+    const total = routeSlot(SHIFT_MS - 1);
+    for (let k = 1; k <= total; k++) {
+      const now = layout(seed, k), prev = layout(seed, k - 1);
       assert.deepEqual(BINS.map((b) => now[b]).sort(), [...DISTRICTS].sort());
-      assert.ok(BINS.some((b) => now[b] !== prev[b]), `seed ${seed} hour ${h} unchanged`);
+      assert.ok(BINS.some((b) => now[b] !== prev[b]), `seed ${seed} move ${k} unchanged`);
     }
   }
+  // 11 AM, noon, 1 PM hourly (3); 2 PM hourly + 1; 3 PM hourly + 2; 4 PM hourly + 3
+  assert.equal(routeSlot(SHIFT_MS - 1), 3 + 2 + 3 + 4);
+  assert.equal(routeSlot(UNLOCK.routeChange * HOUR_MS - 1), 0);
+  assert.equal(routeSlot(UNLOCK.routeChange * HOUR_MS), 1);
+  assert.equal(routeSlot(7 * HOUR_MS + 2999), routeSlot(7 * HOUR_MS));
+  assert.equal(routeSlot(7 * HOUR_MS + 3000), routeSlot(7 * HOUR_MS) + 1);
+});
+
+test("a move pauses sorting briefly and the letter timer waits", () => {
+  const g = newGame(5);
+  // play perfectly up to just before 11 AM
+  while (g.t < UNLOCK.routeChange * HOUR_MS - 300) { step(g, 250); if (g.freeze === 0) sort(g, correctDir(g)); }
+  const ev = step(g, 400);
+  assert.ok(ev.some((e) => e.type === "routeChange" && !e.rush));
+  assert.ok(g.freeze > 0 && g.freeze <= FREEZE_MS);
+  const age = g.letterAge;
+  assert.deepEqual(sort(g, correctDir(g)), [], "no sorting during the freeze");
+  step(g, g.freeze);
+  assert.equal(g.freeze, 0);
+  assert.equal(g.letterAge, age, "the letter timer waited");
+  assert.equal(sort(g, correctDir(g))[0]!.type, "sorted");
+  // in the rush, moves come inside the hour, with a shorter freeze
+  const r = newGame(5);
+  const evs: GameEvent[] = [];
+  while (r.t < 7 * HOUR_MS + 3500 && !r.over) { evs.push(...step(r, 200)); if (r.freeze === 0) sort(r, correctDir(r)); }
+  const rush = evs.filter((e) => e.type === "routeChange" && e.rush);
+  assert.equal(rush.length, 1 + 2 + 1, "2 PM: 1, 3 PM: 2, 4 PM so far: 1");
 });
 
 test("a perfect sorter works the whole day to 5 PM with no complaints and climbs to x4", () => {
@@ -131,16 +161,16 @@ test("wrong bag: complaint, streak reset, next letter dealt", () => {
   assert.equal(g.letter.index, before + 1);
 });
 
-test("a 10-letter streak clears one complaint with a thank-you note", () => {
+test("an 8-letter streak clears one complaint with a thank-you note", () => {
   const g = newGame(31);
   const wrong = (["left", "up", "right", "down"] as Dir[]).find((d) => d !== correctDir(g))!;
   sort(g, wrong);
   assert.equal(g.complaints, 1);
   const ev: GameEvent[] = [];
-  for (let i = 0; i < 10; i++) ev.push(...sort(g, correctDir(g)));
+  for (let i = 0; i < THANKS_STREAK; i++) ev.push(...sort(g, correctDir(g)));
   assert.equal(g.complaints, 0);
   assert.equal(ev.filter((e) => e.type === "thanks").length, 1);
-  for (let i = 0; i < 10; i++) ev.push(...sort(g, correctDir(g)));
+  for (let i = 0; i < THANKS_STREAK; i++) ev.push(...sort(g, correctDir(g)));
   assert.equal(ev.filter((e) => e.type === "thanks").length, 1, "no note when there is nothing to clear");
 });
 
@@ -167,6 +197,8 @@ test("patience shrinks through the day; ranks and daily seeds behave", () => {
   assert.equal(patienceFor(0), 4200);
   assert.equal(patienceFor(HOURS - 1), 2100);
   for (let h = 1; h < HOURS; h++) assert.ok(patienceFor(h) < patienceFor(h - 1));
+  assert.equal(hourName(3), "Noon");
+  assert.equal(hourName(7), "4 PM");
   assert.equal(rank(0), "First Day");
   assert.deepEqual(nextRank(0), { name: "New Sorter", need: 500 });
   assert.deepEqual(nextRank(4999), { name: "Head of Sorting", need: 1 });

@@ -23,7 +23,7 @@ import {
   type GameEvent,
   type Letter,
 } from "../game.ts";
-import { sfx, unlockAudio, setMuted, isMuted } from "../audio.ts";
+import { sfx, music, unlockAudio, setMuted, isMuted } from "../audio.ts";
 
 type Mode = "shift" | "daily" | "versus";
 
@@ -106,6 +106,12 @@ class Desk {
   onSort: (dir: Dir) => void;
   private shownIndex = -1;
   private popTimer = 0;
+  private stampTimer = 0;
+  private bigTimer = 0;
+  private shakeTimer = 0;
+  private lastMult = 1;
+  private shownScore = 0;
+  private lowWarned = -1;
   private delivered: Record<District, number> = { harbor: 0, market: 0, hill: 0 };
   private keyHint: Record<Dir, string>;
 
@@ -122,6 +128,7 @@ class Desk {
         <span class="clock"></span>
         <span class="score"><b>0</b> pts</span>
         <span class="mult">x1</span>
+        <span class="streak"></span>
         <span class="complaints" role="img" aria-label="Complaints: 0 of 5"></span>
       </div>
       <div class="sorter">
@@ -132,6 +139,8 @@ class Desk {
             <div class="fuse"><span></span></div>
           </div>
           <div class="pop" aria-hidden="true"></div>
+          <div class="route-stamp" aria-hidden="true"></div>
+          <div class="big-pop" aria-hidden="true"></div>
         </div>
         <button class="bag bag-down tray" data-dir="down" type="button"><span class="bag-name">Return to sender</span><kbd>${hints.down}</kbd></button>
       </div>
@@ -198,7 +207,12 @@ class Desk {
   render(): void {
     const g = this.g;
     $(".clock", this.el).textContent = clockLabel(g);
-    $(".score b", this.el).textContent = String(g.score);
+    // count the score up instead of snapping to it
+    const gap = g.score - this.shownScore;
+    this.shownScore = gap <= 0 ? g.score : this.shownScore + Math.max(1, Math.ceil(gap * 0.3));
+    $(".score b", this.el).textContent = String(this.shownScore);
+    $(".streak", this.el).textContent = g.streak >= 3 ? `${g.streak} in a row` : "";
+    $(".slot", this.el).classList.toggle("frozen", g.freeze > 0);
     const m = multiplier(g.streak);
     const mult = $(".mult", this.el);
     mult.textContent = `x${m}`;
@@ -220,9 +234,14 @@ class Desk {
     const fuse = $(".fuse span", this.el);
     fuse.style.transform = `scaleX(${left})`;
     fuse.classList.toggle("low", left < 0.3);
+    if (left < 0.3 && left > 0 && this.lowWarned !== g.letter.index && running && !g.over) {
+      this.lowWarned = g.letter.index;
+      sfx.tick();
+    }
   }
 
   react(events: GameEvent[]): void {
+    let hourSaid = false;
     for (const e of events) {
       if (e.type === "sorted") {
         if (e.got !== "down") {
@@ -233,32 +252,95 @@ class Desk {
         this.fly(e.letter!, e.got!, true);
         this.pop(`+${e.points}`, "good");
         this.thump(e.got!);
-        sfx.stamp(multiplier(this.g.streak));
+        const m = multiplier(this.g.streak);
+        sfx.stamp(m);
+        if (m > this.lastMult) {
+          this.big(`x${m}!`);
+          sfx.levelUp(m);
+        }
+        this.lastMult = m;
       } else if (e.type === "wrong") {
         this.fly(e.letter!, e.got!, false);
         this.pop("Complaint!", "bad");
         this.flash(e.expected!);
+        this.shake();
         sfx.wrong();
+        this.lastMult = 1;
       } else if (e.type === "late") {
         this.pop("Too slow!", "bad");
         this.flash(e.expected!);
+        this.shake();
         sfx.wrong();
+        this.lastMult = 1;
       } else if (e.type === "thanks") {
         this.say("A thank-you note! One complaint cleared.");
         sfx.bell();
       } else if (e.type === "hour") {
         sfx.bell();
-        this.say(hourMessage(e.hour!));
+        const msg = hourMessage(e.hour!);
+        if (msg) {
+          this.say(msg);
+          hourSaid = true;
+        }
       } else if (e.type === "routeChange") {
-        this.renderBins();
-        this.el.classList.remove("moved");
-        void this.el.offsetWidth;
-        this.el.classList.add("moved");
-        window.setTimeout(() => this.el.classList.remove("moved"), 650);
-        this.say(`${hourName(e.hour!)}: route change! The bags moved.`);
+        this.moveBags(e.rush === true);
+        sfx.whistle(e.rush === true);
+        if (!hourSaid) this.say(e.rush ? "The bags moved!" : `${hourName(e.hour!)}: route change! The bags moved.`);
       }
     }
     this.render();
+  }
+
+  // The bags slide from their old places to their new ones (FLIP), and a
+  // rubber stamp lands on the letter.
+  private moveBags(rush: boolean): void {
+    const before = new Map<District, DOMRect>();
+    for (const b of BINS) {
+      const btn = $(`.bag-${b}`, this.el);
+      const d = DISTRICTS_BY_CLASS.find((x) => btn.classList.contains(`d-${x}`));
+      if (d && btn.getBoundingClientRect) before.set(d, btn.getBoundingClientRect());
+    }
+    this.renderBins();
+    if (!reduceMotion() && !document.documentElement.classList.contains("shot")) {
+      for (const b of BINS) {
+        const btn = $(`.bag-${b}`, this.el);
+        const old = before.get(this.g.bins[b]);
+        if (!old || typeof btn.animate !== "function") continue;
+        const now = btn.getBoundingClientRect();
+        const dx = old.left + old.width / 2 - (now.left + now.width / 2);
+        const dy = old.top + old.height / 2 - (now.top + now.height / 2);
+        btn.animate(
+          [{ transform: `translate(${dx}px, ${dy}px)`, zIndex: 5 }, { transform: "none", zIndex: 5 }],
+          { duration: rush ? 260 : 480, easing: "cubic-bezier(.2,.8,.2,1)" },
+        );
+      }
+    }
+    const stamp = $(".route-stamp", this.el);
+    stamp.textContent = rush ? "Bags moved" : "Route change";
+    stamp.classList.remove("show");
+    void stamp.offsetWidth;
+    stamp.classList.add("show");
+    clearTimeout(this.stampTimer);
+    this.stampTimer = window.setTimeout(() => stamp.classList.remove("show"), rush ? 500 : 900);
+  }
+
+  private big(text: string): void {
+    const b = $(".big-pop", this.el);
+    b.textContent = text;
+    b.classList.remove("show");
+    void b.offsetWidth;
+    b.classList.add("show");
+    clearTimeout(this.bigTimer);
+    this.bigTimer = window.setTimeout(() => b.classList.remove("show"), 750);
+  }
+
+  private shake(): void {
+    const s = $(".sorter", this.el);
+    s.classList.remove("shake");
+    void s.offsetWidth;
+    s.classList.add("shake");
+    clearTimeout(this.shakeTimer);
+    this.shakeTimer = window.setTimeout(() => s.classList.remove("shake"), 350);
   }
 
   say(text: string): void {
@@ -275,6 +357,7 @@ class Desk {
     ghost.className = `flyer fly-${dir} ${good ? "" : "fail"}`;
     ghost.setAttribute("aria-hidden", "true");
     ghost.innerHTML = letterHTML(l);
+    if (good) ghost.querySelector(".env")?.insertAdjacentHTML("beforeend", '<span class="sorted-stamp">Sorted</span>');
     $(".slot", this.el).appendChild(ghost);
     setTimeout(() => ghost.remove(), 420);
   }
@@ -308,11 +391,15 @@ class Desk {
 
 function hourMessage(hour: number): string {
   if (hour === UNLOCK.unstamped) return "10 AM: no stamp? Send it back (down).";
-  if (hour === UNLOCK.forwarded) return "1 PM: forwarded mail. Follow the handwriting.";
-  if (hour === UNLOCK.express) return "2 PM: express mail. Double points, less time.";
-  if (hour === 7) return "4 PM: last hour before the truck!";
-  return `${hourName(hour)}`;
+  if (hour === UNLOCK.forwarded) return "Noon: forwarded mail. Follow the handwriting.";
+  if (hour === UNLOCK.express) return "1 PM: express mail. Double points, less time.";
+  if (hour === 5) return "2 PM: rush hour! The bags move every 6 seconds.";
+  if (hour === 6) return "3 PM: busier. The bags move every 4 seconds.";
+  if (hour === 7) return "4 PM: last hour! The bags move every 3 seconds.";
+  return "";
 }
+
+const DISTRICTS_BY_CLASS: District[] = ["harbor", "market", "hill"];
 
 // ---------- app ----------
 
@@ -385,6 +472,7 @@ function countdown(): void {
       for (const d of desks) d.say("9 AM: sort to the bag with the same district.");
       running = true;
       paused = false;
+      music.start();
       if (document.hidden) togglePause();
       last = performance.now();
       raf = requestAnimationFrame(loop);
@@ -408,6 +496,7 @@ function loop(now: number): void {
       if (!d.g.over) d.react(step(d.g, dt));
     }
     const t = Math.max(...desks.map((d) => d.g.t));
+    music.setHour(Math.max(...desks.map((d) => d.g.hour)));
     $("#shift-bar span").style.transform = `scaleX(${Math.min(1, t / SHIFT_MS)})`;
     checkEnd();
   }
@@ -418,6 +507,7 @@ function checkEnd(): void {
   if (!running || desks.some((d) => !d.g.over)) return;
   running = false;
   cancelAnimationFrame(raf);
+  music.stop();
   sfx.horn();
   setTimeout(results, 500);
 }
@@ -456,7 +546,7 @@ function results(): void {
     box.innerHTML = `<div class="card solo"><p class="rank">${rank(g.score)}</p>
       <p class="big">${g.score}<small> pts</small></p>
       ${isBest ? '<p class="best">New personal best</p>' : `<p class="prev">Best: ${prev}</p>`}
-      <dl><dt>Sorted</dt><dd>${g.sorted}</dd><dt>Best streak</dt><dd>${g.bestStreak}</dd><dt>Complaints</dt><dd>${g.complaints} of ${MAX_COMPLAINTS}</dd><dt>Clocked out</dt><dd>${g.overReason === "complaints" ? clockLabel(g) : "5:00 PM"}</dd></dl>
+      <dl><dt>Sorted</dt><dd>${g.sorted}</dd><dt>Best streak</dt><dd>${g.bestStreak}</dd><dt>Complaints</dt><dd>${g.complaints} of ${MAX_COMPLAINTS}</dd>${g.cleared ? `<dt>Cleared by thank-you notes</dt><dd>${g.cleared}</dd>` : ""}<dt>Clocked out</dt><dd>${g.overReason === "complaints" ? clockLabel(g) : "5:00 PM"}</dd></dl>
       <p class="next">${up ? `${up.need} pts to ${up.name}` : "Top of the office."}</p></div>${sheetCard}`;
     const share = $("#share");
     share.hidden = false;
@@ -470,6 +560,7 @@ function results(): void {
 function quit(): void {
   running = false;
   paused = false;
+  music.stop();
   clearTimeout(countdownTimer);
   cancelAnimationFrame(raf);
   $("#countdown").hidden = true;
@@ -481,6 +572,7 @@ function togglePause(): void {
   if (!running) return;
   paused = !paused;
   $("#paused").hidden = !paused;
+  music.pause(paused);
   if (!paused) last = performance.now();
   else $("#resume").focus();
 }
@@ -589,6 +681,7 @@ refreshBests();
   const shot = q.get("shot");
   if (!shot) return;
   document.documentElement.classList.add("shot");
+  if (q.get("fx")) document.documentElement.classList.add("shot-fx");
   const m = (q.get("mode") as Mode) || "shift";
   start(m, 4242);
   const t = Number(q.get("t") ?? 30000);
@@ -597,6 +690,7 @@ refreshBests();
     let n = 0;
     while (d.g.t < (shot === "results" ? SHIFT_MS + 1 : t) && !d.g.over) {
       d.react(step(d.g, 700 + ((n * 37 + i * 101) % 500)));
+      if (d.g.freeze > 0) d.react(step(d.g, d.g.freeze));
       if (d.g.over) break;
       const right = correctDir(d.g);
       const miss = (n + i * 3) % (shot === "results" ? 23 : 17) === 9;

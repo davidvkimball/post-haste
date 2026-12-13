@@ -1,6 +1,6 @@
 # Post Haste
 
-A mail-sorting arcade game for the browser. Read the district on each letter and send it to the right bag before the 5 PM truck pulls out. The day gets harder by the hour: unstamped mail goes back to the sender, the bags swap places at noon, forwarded mail follows the handwriting, and express letters pay double but won't wait.
+A mail-sorting arcade game for the browser. Read the district on each letter and send it to the right bag before the 5 PM truck pulls out. The day gets harder by the hour: unstamped mail goes back to the sender, the bags start swapping places, forwarded mail follows the handwriting, express letters pay double but won't wait, and by 4 PM the bags move every 3 seconds.
 
 ![Post Haste cover](docs/cover.png)
 
@@ -24,11 +24,12 @@ On a phone, tap a bag or swipe the letter toward it.
 | --- | --- |
 | 9 AM | Plain letters: match the district (Harbor ●, Market ■, Hill ▲) |
 | 10 AM | No stamp: press down to return it |
-| Noon | Route change: the bags swap places every hour |
-| 1 PM | Forwarded: the district is crossed out, sort to the handwritten one |
-| 2 PM | Express: striped border, double points, less time |
+| 11 AM | Route change: the bags swap places every hour (a short pause lets you see where they went) |
+| Noon | Forwarded: the district is crossed out, sort to the handwritten one |
+| 1 PM | Express: striped border, double points, less time |
+| 2 PM to 5 PM | Rush hour: the bags also move inside the hour, every 6 s, then 4 s, then 3 s |
 
-Fast sorts earn a speed bonus, and streaks raise the multiplier up to x4. A wrong bag or a letter left too long is a complaint; five sends you home early, but every 10 letters in a row brings a thank-you note that clears one. The results screen shows a day sheet of letters per hour and the points to your next rank.
+Fast sorts earn a speed bonus, and streaks raise the multiplier up to x4. A wrong bag or a letter left too long is a complaint; five sends you home early, but every 8 letters in a row brings a thank-you note that clears one. The results screen shows a day sheet of letters per hour and the points to your next rank.
 
 | | |
 | --- | --- |
@@ -52,7 +53,7 @@ pnpm build      # static site in dist/
 
 - `src/game.ts`: the rules, with no DOM. Letters are generated from the seed and their index, so two players on the same seed get identical mail and bag layouts at the same time of day.
 - `src/scripts/play.ts`: screens, input (keys, taps, swipes), animation.
-- `src/audio.ts`: every sound is synthesized with Web Audio; there are no audio files.
+- `src/audio.ts`: every sound and the music loop (bass, woodblock, hi-hat, faster each hour) are synthesized with Web Audio; there are no audio files.
 - `test/`: rule tests and scripted shifts (a perfect sorter, a careless one, an idle one), page tests in happy-dom, and a full shift through the real page to the results screen.
 - `scripts/shots.sh`: screenshots of the production build (`?shot=play&t=62000` freezes a desk at 2:12 PM).
 

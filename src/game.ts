@@ -12,15 +12,24 @@ export const HOUR_MS = 12_000;
 export const SHIFT_MS = HOURS * HOUR_MS;
 export const MAX_COMPLAINTS = 5;
 // Every THANKS_STREAK letters in a row brings a thank-you note that clears one complaint.
-export const THANKS_STREAK = 10;
+export const THANKS_STREAK = 8;
 
 // The hour (0 = 9 AM) when each new kind of mail starts to show up.
 export const UNLOCK = {
   unstamped: 1, // 10 AM: no stamp, send it back with Down
-  routeChange: 3, // noon: the bags swap places every hour
-  forwarded: 4, // 1 PM: crossed-out district, sort to the handwritten one
-  express: 5, // 2 PM: red-striped, worth double, less time
+  routeChange: 2, // 11 AM: the bags swap places every hour
+  forwarded: 3, // noon: crossed-out district, sort to the handwritten one
+  express: 4, // 1 PM: red-striped, worth double, less time
+  rush: 5, // 2 PM: the bags move inside the hour too, faster each hour
 } as const;
+
+// Afternoon rush: how often the bags move within each hour (ms). 2 PM every 6 s,
+// 3 PM every 4 s, 4 PM every 3 s.
+export const RUSH_EVERY: Record<number, number> = { 5: 6000, 6: 4000, 7: 3000 };
+// After the bags move, sorting pauses briefly (and the letter's timer waits) so
+// the player can see where each bag went.
+export const FREEZE_MS = 600;
+export const RUSH_FREEZE_MS = 300;
 
 export const DISTRICT_NAME: Record<District, string> = {
   harbor: "Harbor",
@@ -52,6 +61,7 @@ export type Outcome = "sorted" | "wrong" | "late";
 
 export interface GameEvent {
   type: "sorted" | "wrong" | "late" | "hour" | "routeChange" | "thanks" | "over";
+  rush?: boolean;
   letter?: Letter;
   points?: number;
   hour?: number;
@@ -74,6 +84,9 @@ export interface Game {
   complaints: number;
   over: boolean;
   overReason: "five" | "complaints" | null;
+  slot: number; // how many times the bags have moved
+  freeze: number; // ms left of the pause after the bags move
+  cleared: number; // complaints cleared by thank-you notes
   sheet: { sorted: number; complaints: number }[]; // per hour, for the day sheet
 }
 
@@ -143,22 +156,43 @@ export function makeLetter(seed: number, index: number, hour: number): Letter {
 
 export const START_BINS: Record<Bin, District> = { left: "harbor", up: "market", right: "hill" };
 
-// Bag layout for an hour. Same seed, same hour, same layout. Always differs from the
-// previous hour once route changes start.
-export function binsFor(seed: number, hour: number): Record<Bin, District> {
-  if (hour < UNLOCK.routeChange) return { ...START_BINS };
-  const prev = binsFor(seed, hour - 1);
-  const r = rng(mix(seed, hour, 2));
-  for (let tries = 0; tries < 20; tries++) {
-    const order = [...DISTRICTS];
-    for (let i = order.length - 1; i > 0; i--) {
-      const j = Math.floor(r() * (i + 1));
-      [order[i], order[j]] = [order[j]!, order[i]!];
-    }
-    const next = { left: order[0]!, up: order[1]!, right: order[2]! };
-    if (BINS.some((b) => next[b] !== prev[b])) return next;
+// How many times the bags have moved by time t (ms since 9 AM).
+export function routeSlot(t: number): number {
+  const h = Math.min(HOURS - 1, Math.floor(t / HOUR_MS));
+  let slot = 0;
+  for (let hh = UNLOCK.routeChange; hh <= h; hh++) {
+    slot++; // the hourly move
+    const every = RUSH_EVERY[hh];
+    if (every) slot += hh < h ? Math.ceil(HOUR_MS / every) - 1 : Math.floor((t - hh * HOUR_MS) / every);
   }
-  return { left: prev.up, up: prev.right, right: prev.left };
+  return slot;
+}
+
+// Bag layout after the bags have moved `slot` times. Same seed, same layout, and
+// never the same as the layout before it.
+export function layout(seed: number, slot: number): Record<Bin, District> {
+  let bins = { ...START_BINS };
+  for (let k = 1; k <= slot; k++) {
+    const prev = bins;
+    const r = rng(mix(seed, k, 2));
+    let next: Record<Bin, District> | null = null;
+    for (let tries = 0; tries < 20 && !next; tries++) {
+      const order = [...DISTRICTS];
+      for (let i = order.length - 1; i > 0; i--) {
+        const j = Math.floor(r() * (i + 1));
+        [order[i], order[j]] = [order[j]!, order[i]!];
+      }
+      const cand = { left: order[0]!, up: order[1]!, right: order[2]! };
+      if (BINS.some((b) => cand[b] !== prev[b])) next = cand;
+    }
+    bins = next ?? { left: prev.up, up: prev.right, right: prev.left };
+  }
+  return bins;
+}
+
+// Layout at the start of an hour.
+export function binsFor(seed: number, hour: number): Record<Bin, District> {
+  return layout(seed, routeSlot(hour * HOUR_MS));
 }
 
 export function target(letter: Letter): District | "return" {
@@ -193,6 +227,9 @@ export function newGame(seed: number): Game {
     over: false,
     overReason: null,
     sheet: Array.from({ length: HOURS }, () => ({ sorted: 0, complaints: 0 })),
+    slot: 0,
+    freeze: 0,
+    cleared: 0,
   };
 }
 
@@ -214,7 +251,7 @@ function complain(g: Game, events: GameEvent[]): void {
 }
 
 export function sort(g: Game, dir: Dir): GameEvent[] {
-  if (g.over) return [];
+  if (g.over || g.freeze > 0) return [];
   const events: GameEvent[] = [];
   const letter = g.letter;
   const expected = correctDir(g, letter);
@@ -229,6 +266,7 @@ export function sort(g: Game, dir: Dir): GameEvent[] {
     events.push({ type: "sorted", letter, points, got: dir });
     if (g.streak % THANKS_STREAK === 0 && g.complaints > 0) {
       g.complaints--;
+      g.cleared++;
       events.push({ type: "thanks" });
     }
   } else {
@@ -243,19 +281,27 @@ export function sort(g: Game, dir: Dir): GameEvent[] {
 export function step(g: Game, dt: number): GameEvent[] {
   const events: GameEvent[] = [];
   while (dt > 0 && !g.over) {
-    const toLate = g.letter.patience - g.letterAge;
-    const toHour = (g.hour + 1) * HOUR_MS - g.t;
-    const d = Math.min(dt, toLate, toHour);
+    const hourEnd = (g.hour + 1) * HOUR_MS;
+    const every = RUSH_EVERY[g.hour];
+    const hourStart = g.hour * HOUR_MS;
+    const nextMove = every ? hourStart + (Math.floor((g.t - hourStart) / every) + 1) * every : Infinity;
+    const toLate = g.freeze > 0 ? Infinity : g.letter.patience - g.letterAge;
+    const d = Math.min(dt, toLate, hourEnd - g.t, nextMove - g.t, g.freeze > 0 ? g.freeze : Infinity);
     g.t += d;
-    g.letterAge += d;
     dt -= d;
-    if (g.letterAge >= g.letter.patience) {
+    // snap to boundaries so float error never skips one
+    if (Math.abs(g.t - hourEnd) < 1e-6) g.t = hourEnd;
+    if (Math.abs(g.t - nextMove) < 1e-6) g.t = nextMove;
+    if (g.freeze > 0) g.freeze = Math.max(0, g.freeze - d);
+    else g.letterAge += d;
+    if (g.freeze === 0 && g.letterAge >= g.letter.patience) {
       const letter = g.letter;
       events.push({ type: "late", letter, expected: correctDir(g, letter) });
       complain(g, events);
       if (!g.over) deal(g);
     }
-    if (!g.over && g.t >= (g.hour + 1) * HOUR_MS) {
+    if (g.over) break;
+    if (g.t >= hourEnd) {
       if (g.hour + 1 >= HOURS) {
         g.over = true;
         g.overReason = "five";
@@ -264,13 +310,16 @@ export function step(g: Game, dt: number): GameEvent[] {
       }
       g.hour++;
       events.push({ type: "hour", hour: g.hour });
-      const next = binsFor(g.seed, g.hour);
-      if (BINS.some((b) => next[b] !== g.bins[b])) {
-        g.bins = next;
-        events.push({ type: "routeChange", hour: g.hour });
-        // Give the player a fair moment to read the new bags.
-        g.letterAge = Math.min(g.letterAge, g.letter.patience * 0.4);
-      }
+    }
+    const slot = routeSlot(g.t);
+    if (slot !== g.slot) {
+      g.slot = slot;
+      g.bins = layout(g.seed, slot);
+      const rush = g.t % HOUR_MS !== 0;
+      events.push({ type: "routeChange", hour: g.hour, rush });
+      g.freeze = rush ? RUSH_FREEZE_MS : FREEZE_MS;
+      // Give the player a fair moment to read the new bags.
+      g.letterAge = Math.min(g.letterAge, g.letter.patience * 0.4);
     }
   }
   return events;
@@ -305,5 +354,6 @@ export function nextRank(score: number): { name: string; need: number } | null {
 
 export function hourName(hour: number): string {
   const h = 9 + hour;
+  if (h === 12) return "Noon";
   return `${h > 12 ? h - 12 : h} ${h >= 12 ? "PM" : "AM"}`;
 }

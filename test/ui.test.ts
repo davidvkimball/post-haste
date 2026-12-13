@@ -55,7 +55,9 @@ test("a shift: countdown, sort by keys and by tapping a bag, pause, quit", async
     const bag = [...desk.querySelectorAll(".bag")].find((b) => b.querySelector(".bag-name")?.textContent === district) as unknown as HTMLElement;
     key(KEY[bag.dataset.dir!]!);
   }
+  await sleep(500); // the score counts up over a few frames
   assert.ok(Number($(".score b").textContent) >= 75, "five quick sorts score at least 75");
+  assert.equal($(".streak").textContent, "5 in a row");
   assert.equal($(".mult").textContent, "x2");
   assert.equal(doc.querySelectorAll(".bag.guide").length, 0, "the guide is gone after letter 3");
   // tap a bag (pointerdown) for the sixth letter
@@ -68,6 +70,7 @@ test("a shift: countdown, sort by keys and by tapping a bag, pause, quit", async
   assert.equal($("#paused").hidden, false);
   const score = $(".score b").textContent;
   key("ArrowUp");
+  await sleep(300);
   assert.equal($(".score b").textContent, score, "no sorting on break");
   key("Escape"); // Esc while paused clocks out
   assert.deepEqual(screen(), ["title"]);
@@ -108,6 +111,7 @@ test("versus: WASD drives player 1, arrows drive player 2, same mail on both des
   key(WASD[dirOf(0)]!);
   key(WASD[dirOf(0)]!);
   key(KEY[dirOf(1)]!);
+  await sleep(500);
   const sc = (i: number) => Number(desks[i]!.querySelector(".score b")!.textContent);
   assert.ok(sc(0) > sc(1) && sc(1) > 0);
   key("Escape");

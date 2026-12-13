@@ -7,7 +7,7 @@ import "../styles/main.css";
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <title>Post Haste: a mail-sorting arcade game</title>
-    <meta name="description" content="Sort every letter into the right bag before the 5 PM truck. Bags move at noon, mail gets forwarded, express mail won't wait. Solo, daily route or two-player versus." />
+    <meta name="description" content="Sort every letter into the right bag before the 5 PM truck. The bags move, mail gets forwarded, express mail won't wait. Solo, daily route or two-player versus." />
     <meta name="theme-color" content="#f3ead6" />
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
     <link rel="manifest" href="/manifest.webmanifest" />
@@ -63,10 +63,10 @@ import "../styles/main.css";
       <ol class="day" aria-label="How the day goes">
         <li><b>9 AM</b> Match the district</li>
         <li><b>10 AM</b> No stamp? Send it back</li>
-        <li><b>Noon</b> The bags move</li>
-        <li><b>1 PM</b> Follow the forwarding</li>
-        <li><b>2 PM</b> Express won't wait</li>
-        <li><b>5 PM</b> The truck leaves</li>
+        <li><b>11 AM</b> The bags move</li>
+        <li><b>Noon</b> Follow the forwarding</li>
+        <li><b>1 PM</b> Express won't wait</li>
+        <li><b>2 PM</b> Rush hour</li>
       </ol>
       <footer class="foot">Arrow keys or WASD. On a phone, tap a bag or swipe the letter.</footer>
     </main>
@@ -76,10 +76,11 @@ import "../styles/main.css";
       <ol class="rules">
         <li><b>Read the district</b> on the letter: Harbor <i class="dot d-harbor"></i>, Market <i class="dot d-market"></i> or Hill <i class="dot d-hill"></i>. Send it to the bag with the same name, using the arrow that points at that bag.</li>
         <li><b>No stamp?</b> From 10 AM some letters have none. Press down to return them to sender.</li>
-        <li><b>Route change.</b> From noon, the bags swap places every hour. Look before you sort.</li>
-        <li><b>Forwarded mail.</b> From 1 PM, a crossed-out district means the person moved. Follow the handwriting.</li>
-        <li><b>Express.</b> From 2 PM, striped letters pay double but give you less time.</li>
-        <li><b>Streaks</b> raise your multiplier up to x4. A wrong bag or a letter left too long is a complaint. Five complaints and you're sent home, but every 10 in a row brings a thank-you note that clears one.</li>
+        <li><b>Route change.</b> From 11 AM, the bags swap places every hour. Look before you sort.</li>
+        <li><b>Forwarded mail.</b> From noon, a crossed-out district means the person moved. Follow the handwriting.</li>
+        <li><b>Express.</b> From 1 PM, striped letters pay double but give you less time.</li>
+        <li><b>Rush hour.</b> From 2 PM the bags move inside the hour too: every 6 seconds, then 4, then 3 in the last hour.</li>
+        <li><b>Streaks</b> raise your multiplier up to x4. A wrong bag or a letter left too long is a complaint. Five complaints and you're sent home, but every 8 in a row brings a thank-you note that clears one.</li>
       </ol>
       <p class="keys-line">Solo: arrows or WASD. Versus: player 1 uses WASD, player 2 uses the arrows. P or Esc pauses.</p>
       <button class="mode primary small" id="help-close" data-autofocus type="button"><span class="mode-name">Back</span></button>
