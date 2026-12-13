@@ -500,3 +500,20 @@ kbd {
   .results-van { width: 92px; }
   .truck .van { width: 34px; }
 }
+
+/* Mail sacks: the side bags bulge at the bottom and close with a drawstring, and their fill
+   is a stack of envelopes rather than a tint, so you can see the mail pile up. */
+.bag-left, .bag-right { border-radius: 22px 22px 42% 42% / 22px 22px 18% 18%; }
+.bag-left::before, .bag-right::before, .bag-up::before {
+  content: ""; position: absolute; left: 10%; right: 10%; top: 10px; height: 8px; z-index: 1; pointer-events: none;
+  border-radius: 4px; border-block: 2px solid currentColor; opacity: 0.55;
+  background: repeating-linear-gradient(90deg, currentColor 0 6px, transparent 6px 12px);
+}
+.bag-up::before { top: 6px; height: 6px; }
+.bag:not(.tray) .bag-fill {
+  opacity: 0.55;
+  background:
+    repeating-linear-gradient(-3deg, #fffdf6 0 10px, currentColor 10px 11.5px, #f1ead9 11.5px 21px, currentColor 21px 22.5px);
+}
+.desk .bag.thump { animation: thump 0.26s ease-out; }
+@keyframes thump { 40% { transform: translateY(5px) rotate(-1.5deg); box-shadow: 1px 1px 0 currentColor; } }
