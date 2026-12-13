@@ -2,6 +2,8 @@
 
 A mail-sorting arcade game for the browser. Read the district on each letter and send it to the right bag before the 5 PM truck pulls out. The day gets harder by the hour: unstamped mail goes back to the sender, the bags start swapping places, forwarded mail follows the yellow sticker, express letters pay double but won't wait, and by 4 PM the bags move every 3 seconds.
 
+**Play it:** https://post-haste-arcade.netlify.app
+
 ![Post Haste cover](docs/cover.png)
 
 ## Play
