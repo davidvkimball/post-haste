@@ -45,6 +45,8 @@ test("a shift: countdown, sort by keys and by tapping a bag, pause, quit", async
   assert.equal($(".score b").textContent, "0");
   await sleep(2200);
   assert.equal($("#countdown").hidden, true);
+  // the first letters show which bag is right
+  assert.equal(doc.querySelectorAll(".bag.guide").length, 1);
   // read the letter off the page and sort it by the bag names shown
   const desk = $(".desk");
   for (let i = 0; i < 5; i++) {
@@ -55,6 +57,7 @@ test("a shift: countdown, sort by keys and by tapping a bag, pause, quit", async
   }
   assert.ok(Number($(".score b").textContent) >= 75, "five quick sorts score at least 75");
   assert.equal($(".mult").textContent, "x2");
+  assert.equal(doc.querySelectorAll(".bag.guide").length, 0, "the guide is gone after letter 3");
   // tap a bag (pointerdown) for the sixth letter
   const label = $(".current .env").getAttribute("aria-label")!;
   const district = /, (Harbor|Market|Hill)$/.exec(label)![1];

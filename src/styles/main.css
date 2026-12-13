@@ -223,6 +223,8 @@ kbd {
 .bag.d-hill { color: #7d5800; background: #fdf1cf; }
 .tray { color: var(--red); flex-direction: row; gap: 12px; background: #fbe6e2; border-style: dashed; padding: 10px; }
 .bag:active { transform: translate(2px, 2px); box-shadow: 2px 2px 0 currentColor; }
+.bag.guide { outline: 4px dashed currentColor; outline-offset: 5px; animation: guide 1s ease-in-out infinite; }
+@keyframes guide { 50% { outline-offset: 9px; } }
 .desk .bag.thump { animation: thump 0.22s ease-out; }
 @keyframes thump { 40% { transform: translateY(5px); box-shadow: 1px 1px 0 currentColor; } }
 .desk .bag.hint { animation: hint 0.9s ease-out; }

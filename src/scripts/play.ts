@@ -212,6 +212,9 @@ class Desk {
     if (g.letter.index !== this.shownIndex) {
       this.shownIndex = g.letter.index;
       $(".current", this.el).innerHTML = letterHTML(g.letter, "in");
+      // First three letters of the day: the right bag glows, so the rule teaches itself.
+      const guide = g.letter.index < 3 ? correctDir(g) : null;
+      this.el.querySelectorAll<HTMLElement>(".bag").forEach((b) => b.classList.toggle("guide", b.dataset.dir === guide));
     }
     const left = Math.max(0, 1 - g.letterAge / g.letter.patience);
     const fuse = $(".fuse span", this.el);
