@@ -421,6 +421,7 @@ let paused = false;
 let desks: Desk[] = [];
 let mode: Mode = "shift";
 let keyMaps: Keys[] = [];
+let matchWins = [0, 0];
 let countdownTimer = 0;
 
 function bestKey(m: Mode, seed: number): string {
@@ -456,6 +457,8 @@ function start(m: Mode, fixedSeed?: number): void {
     desks.push(desk);
   }
   $("#mode-label").textContent = m === "daily" ? "Daily route" : m === "versus" ? "Versus" : "Shift";
+  $("#lead").hidden = m !== "versus";
+  if (m === "versus") updateLead();
   show("play");
   if (fixedSeed === undefined) countdown();
 }
@@ -494,7 +497,9 @@ function loop(now: number): void {
   if (!paused) {
     for (const d of desks) {
       if (!d.g.over) d.react(step(d.g, dt));
+      d.el.classList.toggle("out", d.g.over && d.g.overReason === "complaints" && desks.some((o) => !o.g.over));
     }
+    if (mode === "versus") updateLead();
     const t = Math.max(...desks.map((d) => d.g.t));
     music.setHour(Math.max(...desks.map((d) => d.g.hour)));
     $("#shift-bar span").style.transform = `scaleX(${Math.min(1, t / SHIFT_MS)})`;
@@ -512,16 +517,39 @@ function checkEnd(): void {
   setTimeout(results, 500);
 }
 
+function updateLead(): void {
+  const [a, b] = desks.map((d) => d.g) as [Game, Game];
+  const diff = a.score - b.score;
+  $("#lead-text").textContent = diff === 0 ? "Level" : `P${diff > 0 ? 1 : 2} +${Math.abs(diff)}`;
+  $("#lead-text").className = diff > 0 ? "p1" : diff < 0 ? "p2" : "";
+  const share = 50 + Math.max(-50, Math.min(50, (diff / 800) * 50));
+  $(".tug i").style.width = `${share}%`;
+}
+
 function results(): void {
   const box = $("#results-body");
+  const match = $("#match");
+  match.hidden = mode !== "versus";
+  $("#again .mode-name").textContent = mode === "versus" ? "Rematch" : "Another shift";
   if (mode === "versus") {
     const [a, b] = desks.map((d) => d.g) as [Game, Game];
     const winner = a.score === b.score ? null : a.score > b.score ? 1 : 2;
+    if (winner) matchWins[winner - 1]!++;
+    const [w1, w2] = matchWins as [number, number];
+    if (w1 >= 2 || w2 >= 2) {
+      match.textContent = `Player ${w1 > w2 ? 1 : 2} takes the match, ${Math.max(w1, w2)} to ${Math.min(w1, w2)}! Rematch starts a new one.`;
+      matchWins = [0, 0];
+    } else {
+      match.textContent =
+        w1 === w2 ? `Best of three: level at ${w1} each.` : `Best of three: Player ${w1 > w2 ? 1 : 2} leads ${Math.max(w1, w2)} to ${Math.min(w1, w2)}.`;
+    }
     $("#results-title").textContent = winner ? `Player ${winner} wins the route` : "Dead heat";
     box.innerHTML = [a, b]
       .map(
         (g, i) => `<div class="card ${winner === i + 1 ? "win" : ""}"><h3>Player ${i + 1}</h3>
         <p class="big">${g.score}<small> pts</small></p>
+        ${winner === i + 1 ? '<span class="win-stamp">Winner</span>' : ""}
+        ${g.overReason === "complaints" ? `<p class="prev">Sent home at ${clockLabel(g)}</p>` : ""}
         <dl><dt>Sorted</dt><dd>${g.sorted}</dd><dt>Best streak</dt><dd>${g.bestStreak}</dd><dt>Complaints</dt><dd>${g.complaints}</dd></dl></div>`,
       )
       .join("");
@@ -619,7 +647,10 @@ document.addEventListener("visibilitychange", () => {
 });
 
 document.querySelectorAll<HTMLButtonElement>("[data-start]").forEach((b) =>
-  b.addEventListener("click", () => start(b.dataset.start as Mode)),
+  b.addEventListener("click", () => {
+    matchWins = [0, 0];
+    start(b.dataset.start as Mode);
+  }),
 );
 $("#again").addEventListener("click", () => start(mode));
 $("#to-title").addEventListener("click", () => show("title"));
@@ -700,6 +731,7 @@ refreshBests();
     d.react(step(d.g, 0));
   });
   $("#shift-bar span").style.transform = `scaleX(${Math.min(1, desks[0]!.g.t / SHIFT_MS)})`;
+  if (m === "versus") updateLead();
   if (shot === "results") {
     for (const d of desks) d.g.over = true;
     results();

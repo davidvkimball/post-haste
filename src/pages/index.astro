@@ -92,6 +92,7 @@ import "../styles/main.css";
         <div id="shift-bar" class="shift-bar" aria-hidden="true"><span></span><i class="truck">5 PM</i></div>
         <button id="pause-btn" class="link-btn" type="button">Pause</button>
       </div>
+      <div id="lead" class="lead" hidden aria-hidden="true"><span class="lead-p1">P1</span><span class="tug"><i></i></span><span class="lead-p2">P2</span><b id="lead-text">Level</b></div>
       <div id="field" class="field"></div>
       <div id="countdown" class="countdown" hidden aria-live="assertive"></div>
       <div id="paused" class="paused" hidden>
@@ -106,6 +107,7 @@ import "../styles/main.css";
     <main id="screen-results" class="screen results" hidden>
       <h2 id="results-title">The 5 PM truck is loaded</h2>
       <div id="results-body" class="results-body"></div>
+      <p id="match" class="match" hidden></p>
       <div class="results-actions">
         <button class="mode primary small" id="again" data-autofocus type="button"><span class="mode-name">Another shift</span></button>
         <button class="link-btn" id="share" type="button">Copy score</button>

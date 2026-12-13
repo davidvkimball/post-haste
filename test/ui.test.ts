@@ -114,6 +114,8 @@ test("versus: WASD drives player 1, arrows drive player 2, same mail on both des
   await sleep(500);
   const sc = (i: number) => Number(desks[i]!.querySelector(".score b")!.textContent);
   assert.ok(sc(0) > sc(1) && sc(1) > 0);
+  assert.equal($("#lead").hidden, false);
+  assert.match($("#lead-text").textContent!, /^P1 \+\d+$/);
   key("Escape");
   key("Escape");
   assert.deepEqual(screen(), ["title"]);

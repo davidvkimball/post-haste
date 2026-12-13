@@ -102,7 +102,7 @@ kbd {
 
 /* ---------- envelopes ---------- */
 .env {
-  position: relative; aspect-ratio: 1.62; width: 100%;
+  position: relative; aspect-ratio: 1.62; width: 100%; container-type: inline-size;
   background: #fffdf6; border-radius: 6px;
   box-shadow: 0 1px 0 rgb(0 0 0 / 0.08), 4px 6px 0 rgb(31 36 64 / 0.16);
   padding: 7% 8%; display: flex; align-items: flex-end;
@@ -115,7 +115,7 @@ kbd {
 .exp-tag {
   position: absolute; left: 7%; top: 8%; font-family: var(--display); font-weight: 700; color: var(--red);
   border: 2.5px solid var(--red); padding: 0 0.4em; transform: rotate(-6deg); letter-spacing: 0.08em;
-  text-transform: uppercase; font-size: clamp(0.7rem, 1.6vw, 0.95rem);
+  text-transform: uppercase; font-size: max(0.6rem, 3cqi);
 }
 .stamp {
   position: absolute; right: 6%; top: 9%; width: 17%; aspect-ratio: 0.82; background: var(--yellow);
@@ -127,23 +127,23 @@ kbd {
   position: absolute; inset: 22% 22% 32%; border-radius: 50% 50% 4px 4px;
   background: linear-gradient(180deg, var(--pink) 0 50%, var(--blue) 50%);
 }
-.stamp-val { font-family: var(--display); font-weight: 700; font-size: clamp(0.55rem, 1.2vw, 0.8rem); color: var(--ink); position: relative; }
+.stamp-val { font-family: var(--display); font-weight: 700; font-size: max(0.5rem, 2.4cqi); color: var(--ink); position: relative; }
 .stamp.none {
   -webkit-mask: none; mask: none; background: none; border: 2.5px dashed var(--red); color: var(--red);
-  font-family: var(--display); font-weight: 700; font-size: clamp(0.55rem, 1.3vw, 0.8rem); text-transform: uppercase;
+  font-family: var(--display); font-weight: 700; font-size: max(0.5rem, 2.6cqi); text-transform: uppercase;
   text-align: center; place-items: center; line-height: 1.1; letter-spacing: 0.04em;
 }
 .postmark {
   position: absolute; right: 19%; top: 16%; width: 18%; aspect-ratio: 1; border-radius: 50%;
   border: 2px solid rgb(31 36 64 / 0.35); color: rgb(31 36 64 / 0.4); display: grid; place-items: center;
-  font-family: var(--display); font-weight: 700; font-size: clamp(0.55rem, 1.2vw, 0.8rem); transform: rotate(-14deg);
+  font-family: var(--display); font-weight: 700; font-size: max(0.5rem, 2.4cqi); transform: rotate(-14deg);
 }
 .addr { display: grid; gap: 2px; width: 100%; line-height: 1.15; }
-.to { font-weight: 600; font-size: clamp(0.85rem, 2.2vw, 1.15rem); }
-.street { color: var(--muted); font-size: clamp(0.75rem, 1.9vw, 1rem); }
+.to { font-weight: 600; font-size: max(0.75rem, 4.6cqi); }
+.street { color: var(--muted); font-size: max(0.7rem, 3.8cqi); }
 .district {
   font-family: var(--display); font-weight: 700; text-transform: uppercase; letter-spacing: 0.04em;
-  font-size: clamp(1.5rem, 5vw, 2.6rem); display: flex; align-items: center; gap: 0.25em; position: relative; width: max-content;
+  font-size: 9cqi; display: flex; align-items: center; gap: 0.25em; position: relative; width: max-content;
 }
 .district .shape svg { width: 0.75em; height: 0.75em; display: block; }
 .d-harbor { color: var(--harbor); } .d-harbor svg { fill: var(--harbor); }
@@ -151,14 +151,14 @@ kbd {
 .d-hill { color: #8f6400; } .d-hill svg { fill: var(--yellow); stroke: #8f6400; stroke-width: 1.5; }
 .district.struck { color: rgb(31 36 64 / 0.4); font-size: 0.72em; }
 .district.struck svg { fill: rgb(31 36 64 / 0.3); stroke: none; }
-.addr .district.struck { font-size: clamp(1.05rem, 3.4vw, 1.8rem); }
+.addr .district.struck { font-size: 6cqi; }
 .district.struck::after {
   content: ""; position: absolute; left: -4%; right: -4%; top: 52%; height: 5px; background: var(--ink);
   transform: rotate(-4deg); border-radius: 3px;
 }
 .fwd {
   position: absolute; right: 8%; bottom: 26%; font-family: "Segoe Print", "Comic Neue", "Bradley Hand", "Chalkboard SE", var(--display);
-  font-weight: 700; font-size: clamp(1.25rem, 3.8vw, 2.1rem); transform: rotate(-7deg);
+  font-weight: 700; font-size: 7.6cqi; transform: rotate(-7deg);
   display: flex; align-items: center; gap: 0.25em; padding: 0.05em 0.35em; background: rgb(247 194 44 / 0.3);
 }
 .fwd .shape svg { width: 0.7em; height: 0.7em; display: block; }
@@ -226,7 +226,7 @@ kbd {
 @keyframes shake { 20% { transform: translateX(-8px); } 40% { transform: translateX(7px); } 60% { transform: translateX(-5px); } 80% { transform: translateX(3px); } }
 .sorted-stamp {
   position: absolute; left: 34%; top: 26%; font-family: var(--display); font-weight: 700; text-transform: uppercase;
-  font-size: clamp(1rem, 3vw, 1.8rem); color: var(--blue); border: 4px solid var(--blue); border-radius: 8px;
+  font-size: 6cqi; color: var(--blue); border: 4px solid var(--blue); border-radius: 8px;
   padding: 0 0.35em; transform: rotate(-9deg); opacity: 0.85; mix-blend-mode: multiply;
 }
 .streak { font-size: 0.95rem; color: var(--pink); min-width: 6em; }
@@ -311,8 +311,7 @@ kbd {
 .paused-card h2 { margin: 0; font-family: var(--display); color: var(--blue); font-size: 2rem; }
 
 /* Versus desks are narrower: tighten the letter */
-@media (min-width: 601px) { .field.versus .sorter { grid-template-columns: minmax(64px, 1fr) minmax(0, 2.4fr) minmax(64px, 1fr); } }
-.field.versus .district { font-size: clamp(1.3rem, 3vw, 2rem); }
+@media (min-width: 601px) { .field.versus .sorter { grid-template-columns: minmax(64px, 0.7fr) minmax(0, 3.2fr) minmax(64px, 0.7fr); } .field.versus .bag-count { font-size: 0.7rem; } }
 
 /* ---------- help + results ---------- */
 .help h2, .results h2 { font-family: var(--display); font-size: clamp(2.2rem, 6vw, 3.6rem); color: var(--blue); margin: 0 0 18px; text-shadow: 3px 3px 0 rgb(242 71 154 / 0.4); }
@@ -387,9 +386,6 @@ kbd {
   }
   .field.versus .slot { padding: 8px 14px 0 4px; }
   .field.versus .current-wrap { width: 64%; padding-bottom: 14px; }
-  .field.versus .district { font-size: 1.2rem; }
-  .field.versus .to { font-size: 0.75rem; } .field.versus .street { font-size: 0.7rem; }
-  .field.versus .fwd { font-size: 0.85rem; }
   .field.versus .bag { flex-direction: column; gap: 2px; padding: 6px 2px; font-size: 0.8rem; box-shadow: 3px 3px 0 currentColor; }
   .field.versus .bag .bag-shape svg { width: 18px; height: 18px; }
   .field.versus .bag-count { display: none; }
@@ -397,3 +393,24 @@ kbd {
   .field.versus .tray .bag-name::after { content: "Return"; font-size: 0.8rem; }
   .field.versus .banner { min-height: 1.2em; font-size: 0.85rem; }
 }
+
+/* versus party layer */
+.lead { display: flex; align-items: center; gap: 10px; font-family: var(--display); font-weight: 700; }
+.lead-p1 { color: var(--blue); } .lead-p2 { color: var(--pink); }
+.tug { flex: 1; max-width: 520px; height: 14px; border-radius: 8px; background: var(--pink); border: 2px solid var(--ink); overflow: hidden; }
+.tug i { display: block; height: 100%; width: 50%; background: var(--blue); transition: width 0.3s ease-out; }
+#lead-text { min-width: 6em; color: var(--muted); }
+#lead-text.p1 { color: var(--blue); } #lead-text.p2 { color: var(--pink); }
+.desk.out .sorter { opacity: 0.35; filter: grayscale(1); pointer-events: none; }
+.desk.out::after {
+  content: "Sent home"; position: absolute; left: 50%; top: 45%; translate: -50% -50%; rotate: -10deg; z-index: 8;
+  font-family: var(--display); font-weight: 700; font-size: clamp(1.6rem, 4vw, 2.6rem); text-transform: uppercase;
+  color: var(--red); border: 5px solid var(--red); border-radius: 10px; padding: 0.05em 0.4em; background: rgb(255 253 246 / 0.8);
+}
+.card { position: relative; }
+.win-stamp {
+  position: absolute; right: 18px; top: 18px; rotate: 8deg; font-family: var(--display); font-weight: 700; text-transform: uppercase;
+  color: var(--pink); border: 4px solid var(--pink); border-radius: 8px; padding: 0 0.4em; font-size: 1.3rem; mix-blend-mode: multiply;
+}
+.match { font-family: var(--display); font-weight: 600; font-size: 1.2rem; color: var(--blue); margin: 18px 0 0; }
+@media (max-width: 600px) { .lead { font-size: 0.85rem; } }
