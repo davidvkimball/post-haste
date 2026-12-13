@@ -12,6 +12,8 @@ import {
   multiplier,
   newGame,
   rank,
+  nextRank,
+  HOURS,
   sort,
   step,
   type Bin,
@@ -103,6 +105,7 @@ class Desk {
   g: Game;
   onSort: (dir: Dir) => void;
   private shownIndex = -1;
+  private delivered: Record<District, number> = { harbor: 0, market: 0, hill: 0 };
   private keyHint: Record<Dir, string>;
 
   constructor(root: HTMLElement, g: Game, label: string | null, hints: Record<Dir, string>, onSort: (dir: Dir) => void) {
@@ -121,7 +124,7 @@ class Desk {
         <span class="complaints" aria-label="Complaints"></span>
       </div>
       <div class="sorter">
-        ${BINS.map((b) => `<button class="bag bag-${b}" data-dir="${b}" type="button"><span class="bag-shape"></span><span class="bag-name"></span><kbd>${hints[b]}</kbd></button>`).join("")}
+        ${BINS.map((b) => `<button class="bag bag-${b}" data-dir="${b}" type="button"><span class="bag-fill" aria-hidden="true"></span><span class="bag-shape"></span><span class="bag-name"></span><kbd>${hints[b]}</kbd><span class="bag-count" aria-hidden="true"></span></button>`).join("")}
         <div class="slot" aria-live="polite">
           <div class="current-wrap">
             <div class="current"></div>
@@ -175,6 +178,17 @@ class Desk {
       $(".bag-name", btn).textContent = DISTRICT_NAME[d];
       btn.setAttribute("aria-label", `${DISTRICT_NAME[d]} bag, key ${this.keyHint[b]}`);
     }
+    this.renderFill();
+  }
+
+  private renderFill(): void {
+    for (const b of BINS) {
+      const d = this.g.bins[b];
+      const btn = $(`.bag-${b}`, this.el);
+      const n = this.delivered[d];
+      btn.style.setProperty("--fill", String(Math.min(1, n / 40)));
+      $(".bag-count", btn).textContent = n ? `${n} in the bag` : "";
+    }
     $(".tray", this.el).setAttribute("aria-label", `Return to sender, key ${this.keyHint.down}`);
   }
 
@@ -202,6 +216,11 @@ class Desk {
   react(events: GameEvent[]): void {
     for (const e of events) {
       if (e.type === "sorted") {
+        if (e.got !== "down") {
+          const d = this.g.bins[e.got as Bin];
+          this.delivered[d]++;
+          this.renderFill();
+        }
         this.fly(e.letter!, e.got!, true);
         this.pop(`+${e.points}`, "good");
         this.thump(e.got!);
@@ -407,10 +426,20 @@ function results(): void {
     if (isBest) store.set(key, String(g.score));
     $("#results-title").textContent =
       g.overReason === "complaints" ? "Sent home early" : "The 5 PM truck is loaded";
+    const up = nextRank(g.score);
+    const most = Math.max(1, ...g.sheet.map((h) => h.sorted));
+    const sheet = g.sheet
+      .slice(0, g.overReason === "complaints" ? g.hour + 1 : HOURS)
+      .map(
+        (h, i) => `<li><span class="h">${hourName(i)}</span><span class="bar"><i style="width:${(h.sorted / most) * 100}%"></i></span><span class="n">${h.sorted}</span><span class="x">${h.complaints ? `${h.complaints} ✗` : ""}</span></li>`,
+      )
+      .join("");
+    const sheetCard = `<div class="card sheet"><h3>Day sheet</h3><ol class="sheet-list" aria-label="Letters sorted each hour">${sheet}</ol></div>`;
     box.innerHTML = `<div class="card solo"><p class="rank">${rank(g.score)}</p>
       <p class="big">${g.score}<small> pts</small></p>
       ${isBest ? '<p class="best">New personal best</p>' : `<p class="prev">Best: ${prev}</p>`}
-      <dl><dt>Sorted</dt><dd>${g.sorted}</dd><dt>Best streak</dt><dd>${g.bestStreak}</dd><dt>Complaints</dt><dd>${g.complaints} of ${MAX_COMPLAINTS}</dd><dt>Clocked out</dt><dd>${g.overReason === "complaints" ? clockLabel(g) : "5:00 PM"}</dd></dl></div>`;
+      <dl><dt>Sorted</dt><dd>${g.sorted}</dd><dt>Best streak</dt><dd>${g.bestStreak}</dd><dt>Complaints</dt><dd>${g.complaints} of ${MAX_COMPLAINTS}</dd><dt>Clocked out</dt><dd>${g.overReason === "complaints" ? clockLabel(g) : "5:00 PM"}</dd></dl>
+      <p class="next">${up ? `${up.need} pts to ${up.name}` : "Top of the office."}</p></div>${sheetCard}`;
     const share = $("#share");
     share.hidden = false;
     share.dataset.text = `Post Haste ${mode === "daily" ? "daily route " + new Date().toLocaleDateString("en-US") : "shift"}: ${g.score} pts, ${g.sorted} letters, ${g.complaints} complaints. ${rank(g.score)}.`;
@@ -560,9 +589,8 @@ refreshBests();
   });
   $("#shift-bar span").style.transform = `scaleX(${Math.min(1, desks[0]!.g.t / SHIFT_MS)})`;
   if (shot === "results") {
-    running = true;
     for (const d of desks) d.g.over = true;
-    checkEnd();
+    results();
   }
 })();
 

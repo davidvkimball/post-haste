@@ -198,6 +198,17 @@ kbd {
   box-shadow: 4px 4px 0 currentColor; touch-action: manipulation; user-select: none;
 }
 .bag-up { flex-direction: row; gap: 12px; }
+.bag { position: relative; overflow: hidden; isolation: isolate; }
+.bag-fill {
+  position: absolute; left: 0; right: 0; bottom: 0; height: 100%; z-index: -1;
+  transform-origin: bottom; transform: scaleY(var(--fill, 0)); transition: transform 0.25s ease-out;
+  background:
+    repeating-linear-gradient(-8deg, transparent 0 13px, rgb(255 253 246 / 0.9) 13px 15px),
+    currentColor;
+  opacity: 0.16;
+}
+.bag-count { font-size: 0.8rem; font-weight: 600; opacity: 0.85; min-height: 1.2em; }
+.bag-up .bag-count, .tray .bag-count { display: none; }
 .bag .bag-shape svg { width: 34px; height: 34px; display: block; }
 .bag.d-harbor { color: var(--harbor); background: #e9eefc; }
 .bag.d-market { color: var(--market); background: #fde8f2; }
@@ -282,6 +293,15 @@ kbd {
 .card dl { display: grid; grid-template-columns: auto auto; gap: 4px 24px; margin: 14px 0 0; }
 .card dt { color: var(--muted); }
 .card dd { margin: 0; font-family: var(--display); font-weight: 600; text-align: right; }
+.next { margin: 14px 0 0; padding-top: 12px; border-top: 2px dashed rgb(31 36 64 / 0.2); color: var(--blue); font-family: var(--display); font-weight: 600; }
+.card.sheet { flex: 1; min-width: min(360px, 100%); max-width: 560px; background: #fffdf6; box-shadow: 6px 6px 0 var(--blue); }
+.sheet-list { list-style: none; padding: 0; margin: 12px 0 0; display: grid; gap: 7px; }
+.sheet-list li { display: grid; grid-template-columns: 4.2em 1fr 2.2em 2.6em; align-items: center; gap: 10px; font-variant-numeric: tabular-nums; }
+.sheet-list .h { color: var(--muted); font-size: 0.95rem; }
+.sheet-list .bar { height: 16px; background: var(--paper-2); border-radius: 3px; overflow: hidden; }
+.sheet-list .bar i { display: block; height: 100%; background: repeating-linear-gradient(90deg, var(--pink) 0 6px, #f56aae 6px 8px); }
+.sheet-list .n { font-family: var(--display); font-weight: 700; text-align: right; color: var(--blue); }
+.sheet-list .x { color: var(--red); font-weight: 600; font-size: 0.9rem; }
 .results-actions { display: flex; gap: 22px; align-items: center; flex-wrap: wrap; margin-top: 26px; }
 .noscript { padding: 40px; font-size: 1.2rem; }
 

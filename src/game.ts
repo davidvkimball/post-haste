@@ -74,6 +74,7 @@ export interface Game {
   complaints: number;
   over: boolean;
   overReason: "five" | "complaints" | null;
+  sheet: { sorted: number; complaints: number }[]; // per hour, for the day sheet
 }
 
 // mulberry32: small, fast, deterministic.
@@ -191,6 +192,7 @@ export function newGame(seed: number): Game {
     complaints: 0,
     over: false,
     overReason: null,
+    sheet: Array.from({ length: HOURS }, () => ({ sorted: 0, complaints: 0 })),
   };
 }
 
@@ -202,6 +204,7 @@ function deal(g: Game): void {
 
 function complain(g: Game, events: GameEvent[]): void {
   g.complaints++;
+  g.sheet[g.hour]!.complaints++;
   g.streak = 0;
   if (g.complaints >= MAX_COMPLAINTS) {
     g.over = true;
@@ -219,6 +222,7 @@ export function sort(g: Game, dir: Dir): GameEvent[] {
     g.streak++;
     g.bestStreak = Math.max(g.bestStreak, g.streak);
     g.sorted++;
+    g.sheet[g.hour]!.sorted++;
     const left = Math.max(0, 1 - g.letterAge / letter.patience);
     const points = (10 + Math.ceil(left * 5)) * multiplier(g.streak - 1) * (letter.express ? 2 : 1);
     g.score += points;
@@ -280,13 +284,23 @@ export function clockLabel(g: Game): string {
   return `${h12}:${String(m).padStart(2, "0")} ${h24 >= 12 ? "PM" : "AM"}`;
 }
 
+export const RANKS: [number, string][] = [
+  [8000, "Postmaster General"],
+  [5000, "Head of Sorting"],
+  [3000, "Route Captain"],
+  [1500, "Steady Hand"],
+  [500, "New Sorter"],
+  [0, "First Day"],
+];
+
 export function rank(score: number): string {
-  if (score >= 8000) return "Postmaster General";
-  if (score >= 5000) return "Head of Sorting";
-  if (score >= 3000) return "Route Captain";
-  if (score >= 1500) return "Steady Hand";
-  if (score >= 500) return "New Sorter";
-  return "First Day";
+  return RANKS.find(([min]) => score >= min)![1];
+}
+
+// Points still needed for the next rank, or null at the top.
+export function nextRank(score: number): { name: string; need: number } | null {
+  const up = [...RANKS].reverse().find(([min]) => min > score);
+  return up ? { name: up[1], need: up[0] - score } : null;
 }
 
 export function hourName(hour: number): string {

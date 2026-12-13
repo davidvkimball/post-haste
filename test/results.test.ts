@@ -30,5 +30,7 @@ test("a full scripted shift ends on the results screen with a saved best", async
   assert.ok(score > 1500, `score ${score}`);
   assert.equal(window.localStorage.getItem("ph-best-shift"), String(score));
   assert.match(doc.querySelector("#best-shift")!.textContent!, /^Best \d+$/);
+  assert.equal(doc.querySelectorAll(".sheet-list li").length, 8);
+  assert.match(text, /pts to /);
   assert.equal((doc.querySelector("#share") as unknown as HTMLElement).hidden, false);
 });

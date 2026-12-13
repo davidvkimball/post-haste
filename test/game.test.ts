@@ -3,7 +3,7 @@ import { test } from "node:test";
 import assert from "node:assert/strict";
 import {
   BINS, DISTRICTS, HOURS, HOUR_MS, MAX_COMPLAINTS, SHIFT_MS, UNLOCK,
-  binsFor, clockLabel, correctDir, dailySeed, makeLetter, multiplier, newGame, patienceFor, rank, sort, step, target,
+  binsFor, clockLabel, nextRank, correctDir, dailySeed, makeLetter, multiplier, newGame, patienceFor, rank, sort, step, target,
   type Dir, type Game, type GameEvent,
 } from "../src/game.ts";
 
@@ -88,6 +88,8 @@ test("a perfect sorter works the whole day to 5 PM with no complaints and climbs
     const letters = events.filter((e) => e.type === "sorted").map((e) => e.letter!);
     assert.ok(letters.some((l) => !l.stamp) && letters.some((l) => l.forwardTo) && letters.some((l) => l.express));
     assert.ok(g.score > 5000, `score ${g.score}`);
+    assert.equal(g.sheet.reduce((a, h) => a + h.sorted, 0), g.sorted);
+    assert.ok(g.sheet.every((h) => h.sorted > 0));
   }
 });
 
@@ -166,6 +168,9 @@ test("patience shrinks through the day; ranks and daily seeds behave", () => {
   assert.equal(patienceFor(HOURS - 1), 2100);
   for (let h = 1; h < HOURS; h++) assert.ok(patienceFor(h) < patienceFor(h - 1));
   assert.equal(rank(0), "First Day");
+  assert.deepEqual(nextRank(0), { name: "New Sorter", need: 500 });
+  assert.deepEqual(nextRank(4999), { name: "Head of Sorting", need: 1 });
+  assert.equal(nextRank(8000), null);
   assert.equal(rank(99999), "Postmaster General");
   assert.equal(dailySeed(new Date(2026, 11, 12, 1)), dailySeed(new Date(2026, 11, 12, 23)));
   assert.notEqual(dailySeed(new Date(2026, 11, 12)), dailySeed(new Date(2026, 11, 13)));
